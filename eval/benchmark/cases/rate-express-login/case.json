@@ -1,0 +1,14 @@
+{
+  "id": "rate-express-login",
+  "kind": "vulnerable",
+  "category": "rate_limiting",
+  "description": "Express login without rate limiting",
+  "expected": [
+    {
+      "category": "rate_limiting",
+      "file": "server.js",
+      "line": 7,
+      "severity": "medium"
+    }
+  ]
+}

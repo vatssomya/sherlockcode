@@ -1,0 +1,5 @@
+SECRET_HEADER_NAME = "X-Request-Signature"
+TOKEN_EXPIRY_SECONDS = 3600
+PASSWORD_FIELD = "password"
+API_KEY_PREFIX = "pk_"
+CSRF_TOKEN_FIELD = "csrf_token"

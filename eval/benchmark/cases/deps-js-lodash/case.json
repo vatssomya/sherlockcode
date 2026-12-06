@@ -1,0 +1,14 @@
+{
+  "id": "deps-js-lodash",
+  "kind": "vulnerable",
+  "category": "vulnerable_dependency",
+  "description": "lodash 4.17.15 (CVE-2021-23337)",
+  "expected": [
+    {
+      "category": "vulnerable_dependency",
+      "file": "package.json",
+      "line": 4,
+      "severity": "high"
+    }
+  ]
+}

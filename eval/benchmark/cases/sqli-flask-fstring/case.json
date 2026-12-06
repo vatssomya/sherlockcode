@@ -1,0 +1,14 @@
+{
+  "id": "sqli-flask-fstring",
+  "kind": "vulnerable",
+  "category": "sqli",
+  "description": "Query string built with an f-string from request.args",
+  "expected": [
+    {
+      "category": "sqli",
+      "file": "app.py",
+      "line": 14,
+      "severity": "critical"
+    }
+  ]
+}

@@ -1,0 +1,107 @@
+rules:
+  - id: sherlock.python.flask-debug-run
+    languages: [python]
+    severity: ERROR
+    message: Flask app.run() with debug=True enables the interactive debugger.
+    metadata: {sherlock_category: insecure_config, cwe: "CWE-489", confidence: high}
+    pattern: $APP.run(..., debug=True, ...)
+
+  - id: sherlock.python.sqli-string-built-execute
+    languages: [python]
+    severity: ERROR
+    message: SQL query built with string formatting is executed. Use bound parameters.
+    metadata: {sherlock_category: sqli, cwe: "CWE-89", confidence: medium}
+    pattern-either:
+      - pattern: $C.execute(f"...", ...)
+      - pattern: $C.execute("..." % $X, ...)
+      - pattern: $C.execute("..." + $X, ...)
+      - pattern: $C.execute("...".format(...), ...)
+      - pattern: |
+          $Q = f"..."
+          ...
+          $C.execute($Q, ...)
+      - pattern: |
+          $Q = "..." % $X
+          ...
+          $C.execute($Q, ...)
+      - pattern: |
+          $Q = "..." + $X
+          ...
+          $C.execute($Q, ...)
+
+  - id: sherlock.python.flask-request-sqli-taint
+    languages: [python]
+    severity: ERROR
+    mode: taint
+    message: User input from the Flask request reaches a SQL execute() call.
+    metadata: {sherlock_category: sqli, cwe: "CWE-89", confidence: high}
+    pattern-sources:
+      - pattern: flask.request.$ANY
+      - pattern: request.$ANY
+    pattern-sinks:
+      - patterns:
+          - pattern-inside: $C.execute($Q, ...)
+          - focus-metavariable: $Q
+    pattern-sanitizers:
+      - pattern: int(...)
+
+  - id: sherlock.python.md5-password
+    languages: [python]
+    severity: ERROR
+    message: MD5 used to hash a password. Use bcrypt/argon2/scrypt.
+    metadata: {sherlock_category: weak_crypto, cwe: "CWE-916", confidence: high}
+    patterns:
+      - pattern-either:
+          - pattern: hashlib.md5($PW.encode(...))
+          - pattern: hashlib.md5($PW)
+          - pattern: hashlib.sha1($PW.encode(...))
+      - metavariable-regex:
+          metavariable: $PW
+          regex: (?i).*pass.*
+
+  - id: sherlock.python.error-str-in-response
+    languages: [python]
+    severity: WARNING
+    message: Exception text returned in an HTTP response.
+    metadata: {sherlock_category: info_exposure, cwe: "CWE-209", confidence: high}
+    pattern-either:
+      - pattern: |
+          except $E as $ERR:
+            ...
+            return jsonify(..., str($ERR), ...)
+      - pattern: 'jsonify({..., $K: str($ERR), ...})'
+
+  - id: sherlock.js.sqli-template-literal
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: SQL built with a template literal containing request data.
+    metadata: {sherlock_category: sqli, cwe: "CWE-89", confidence: high}
+    pattern-either:
+      - pattern: $DB.query(`...${$X}...`, ...)
+      - pattern: $DB.execute(`...${$X}...`, ...)
+
+  - id: sherlock.js.error-stack-in-response
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: Error stack returned to the client.
+    metadata: {sherlock_category: info_exposure, cwe: "CWE-209", confidence: high}
+    pattern-either:
+      - pattern: '$RES.json({..., stack: $E.stack, ...})'
+      - pattern: '$RES.status($S).json({..., stack: $E.stack, ...})'
+      - pattern: $RES.send($E.stack)
+
+  - id: sherlock.js.hardcoded-jwt-secret
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: JWT signed or verified with a hardcoded secret string.
+    metadata: {sherlock_category: secrets, cwe: "CWE-798", confidence: high}
+    pattern-either:
+      - pattern: jwt.sign($P, "...", ...)
+      - pattern: jwt.verify($T, "...", ...)
+      - patterns:
+          - pattern-inside: |
+              const $S = "...";
+              ...
+          - pattern-either:
+              - pattern: jwt.sign($P, $S, ...)
+              - pattern: jwt.verify($T, $S, ...)

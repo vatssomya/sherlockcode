@@ -1,0 +1,7 @@
+{
+  "id": "sqli-flask-param-safe",
+  "kind": "safe",
+  "category": "sqli",
+  "description": "Bound parameters",
+  "expected": []
+}

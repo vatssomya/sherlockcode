@@ -1,0 +1,14 @@
+{
+  "id": "rate-flask-login",
+  "kind": "vulnerable",
+  "category": "rate_limiting",
+  "description": "Login endpoint without any rate limit",
+  "expected": [
+    {
+      "category": "rate_limiting",
+      "file": "app.py",
+      "line": 12,
+      "severity": "medium"
+    }
+  ]
+}

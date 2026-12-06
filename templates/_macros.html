@@ -1,0 +1,18 @@
+{% macro logo(size=26) -%}
+<svg width="{{ size }}" height="{{ size }}" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+  <circle cx="13" cy="13" r="8.5" stroke="currentColor" stroke-width="2.2"/>
+  <path d="M19.4 19.4 27 27" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+  <path d="M13 9.6a2 2 0 0 1 1.1 3.7l.7 3.3h-3.6l.7-3.3A2 2 0 0 1 13 9.6Z" fill="currentColor"/>
+</svg>
+{%- endmacro %}
+
+{% macro sev(s) -%}<span class="sev sev-{{ s }}">{{ s|sevlabel }}</span>{%- endmacro %}
+
+{% macro meter(score) -%}
+{% set cls = 'good' if score is not none and score >= 85 else 'mid' if score is not none and score >= 70 else 'poor' if score is not none and score >= 50 else 'bad' %}
+<div class="meter {{ cls }}" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ score or 0 }}"><span style="width: {{ score or 0 }}%"></span></div>
+{%- endmacro %}
+
+{% macro status_class(st) -%}
+{{ 'status-good' if st and st.startswith('Fixed') else 'status-mid' if st in ('Partially Fixed', 'Needs Manual Review') else 'status-bad' }}
+{%- endmacro %}

@@ -1,0 +1,14 @@
+{
+  "id": "sqli-express-template",
+  "kind": "vulnerable",
+  "category": "sqli",
+  "description": "Express query built with a template literal",
+  "expected": [
+    {
+      "category": "sqli",
+      "file": "server.js",
+      "line": 9,
+      "severity": "critical"
+    }
+  ]
+}

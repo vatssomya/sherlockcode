@@ -1,0 +1,40 @@
+{% extends "case_base.html" %}
+{% from "_macros.html" import sev %}
+{% set page_title = "Attack Surface" %}
+{% set suggestions = ['Which endpoints are public?', 'How does login work?', 'Find all security issues related to authentication'] %}
+{% block content %}
+<div class="page-head"><div><h1>Attack surface</h1>
+  <p>Every HTTP endpoint found in the code, with what protects it. Derived only from route definitions,
+    decorators and middleware — nothing here is guessed by AI.</p></div></div>
+{% if routes %}
+<div class="filters">
+  <span class="pill">{{ routes|length }} endpoints</span>
+  <span class="pill pill-bad">{{ routes|selectattr('auth', 'equalto', 'public')|list|length }} public</span>
+  <span class="pill pill-warn">{{ routes|selectattr('authz', 'equalto', 'missing')|list|length }} without ownership check</span>
+  <span class="pill">{{ routes|selectattr('rate_limit', 'equalto', 'missing')|list|length }} without rate limit</span>
+</div>
+<div class="panel table-wrap" style="padding:6px 10px">
+<table class="data">
+  <thead><tr><th>Endpoint</th><th>Handler</th><th>Authentication</th><th>Authorization</th><th>Rate limit</th><th>Parameters</th><th>Evidence</th></tr></thead>
+  <tbody>{% for r in routes %}
+  <tr>
+    <td><code>{{ r.method }}</code> <span class="loc" style="color:var(--paper)">{{ r.path }}</span></td>
+    <td class="loc"><a href="{{ url_for('pages.archives', pid=project.id) }}?file={{ r.file|urlencode }}&line={{ r.line }}">{{ r.handler }}</a><br>{{ r.file }}:{{ r.line }}</td>
+    <td><span class="pill {{ 'pill-ok' if r.auth == 'required' else 'pill-bad' if r.auth == 'public' else '' }}" title="{{ r.auth_evidence }}">{{ {'required': 'Required', 'public': 'Public', 'unknown': 'Unknown'}.get(r.auth, r.auth) }}</span>
+      <div class="muted" style="font-size:.76rem; max-width:24ch">{{ r.auth_evidence }}</div></td>
+    <td><span class="pill {{ 'pill-ok' if r.authz == 'checked' else 'pill-bad' if r.authz == 'missing' else '' }}" title="{{ r.authz_evidence }}">{{ {'checked': 'Checked', 'missing': 'Missing', 'not_applicable': 'n/a', 'unknown': 'Unknown'}.get(r.authz, r.authz) }}</span></td>
+    <td><span class="pill {{ 'pill-ok' if r.rate_limit in ('route', 'global') else 'pill-warn' if r.rate_limit == 'missing' else '' }}">{{ {'route': 'On route', 'global': 'Global', 'missing': 'Missing', 'unknown': 'Unknown'}.get(r.rate_limit, r.rate_limit) }}</span></td>
+    <td style="font-size:.8rem">{% for k, v in (r.params_json or {}).items() if v %}<div><span class="muted">{{ k }}:</span> {{ v|join(', ') }}</div>{% endfor %}</td>
+    <td>{% for f in links.get(r.id, []) %}<div>{{ sev(f.severity) }} <a href="{{ url_for('pages.finding', fid=f.id) }}" style="font-size:.84rem">{{ f.title }}</a></div>{% else %}<span class="muted">None</span>{% endfor %}
+      <button class="btn btn-sm" type="button" data-trail-route="{{ r.id }}" data-project="{{ project.id }}" style="margin-top:6px">Follow the trail</button>
+      <div data-trail-out></div></td>
+  </tr>{% endfor %}</tbody>
+</table></div>
+<p class="muted" style="font-size:.84rem; margin-top:12px">Rate limits applied by a reverse proxy, CDN or API gateway are not visible in the code and show as Missing.
+  Supported route styles: Flask, FastAPI, Django urls.py, Express.</p>
+{% else %}
+<p class="empty">No HTTP routes were found. Supported: Flask and FastAPI decorators, Django urls.py, Express routers.
+  Static sites and libraries have no server-side attack surface to map.</p>
+{% endif %}
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/trail.js') }}"></script>{% endblock %}

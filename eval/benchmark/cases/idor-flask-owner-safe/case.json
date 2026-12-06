@@ -1,0 +1,7 @@
+{
+  "id": "idor-flask-owner-safe",
+  "kind": "safe",
+  "category": "access_control",
+  "description": "Invoice query scoped to the signed-in user",
+  "expected": []
+}

@@ -1,0 +1,7 @@
+{
+  "id": "secrets-js-env-safe",
+  "kind": "safe",
+  "category": "secrets",
+  "description": "Express reads its secret from process.env",
+  "expected": []
+}

@@ -1,0 +1,7 @@
+{
+  "id": "deps-py-safe",
+  "kind": "safe",
+  "category": "vulnerable_dependency",
+  "description": "Patched PyYAML",
+  "expected": []
+}

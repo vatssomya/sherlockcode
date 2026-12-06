@@ -1,0 +1,14 @@
+{
+  "id": "idor-flask-invoice",
+  "kind": "vulnerable",
+  "category": "access_control",
+  "description": "Any signed-in user can read any invoice by ID",
+  "expected": [
+    {
+      "category": "access_control",
+      "file": "app.py",
+      "line": 21,
+      "severity": "high"
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{% extends "case_base.html" %}
+{% set page_title = "Case Report" %}
+{% block content %}
+<div class="page-head"><div><h1>Case report</h1>
+  <p>One report with an executive summary for reviewers, the security findings with evidence and validation results,
+    a codebase summary and the readiness assessment. Secret values are masked in every format.</p></div>
+  <button class="btn btn-primary" type="button" data-generate-report="{{ project.id }}">Generate report</button></div>
+<div data-report-out></div>
+<section class="panel">
+  <h2>Formats</h2>
+  <dl class="kv">
+    <dt>HTML</dt><dd>Readable case report. Open it and use your browser's Print → Save as PDF for a PDF copy.</dd>
+    <dt>JSON</dt><dd>Everything in machine-readable form (findings, attack surface, readiness with evidence).</dd>
+    <dt>SARIF 2.1.0</dt><dd>Standard static-analysis format for GitHub code scanning, VS Code SARIF viewer and other tools.</dd>
+  </dl>
+</section>
+<section class="panel">
+  <h2>Generated reports</h2>
+  {% if reports %}
+  <table class="data"><thead><tr><th>Created (UTC)</th><th>Format</th><th></th></tr></thead><tbody>
+  {% for r in reports %}<tr><td>{{ r.created_at }}</td><td>{{ r.kind|upper }}</td>
+    <td>{% if r.kind == 'html' %}<a href="{{ url_for('pages.report_file', pid=project.id, rid=r.id) }}" target="_blank" rel="noopener">Open</a> · {% endif %}
+      <a href="{{ url_for('pages.report_file', pid=project.id, rid=r.id) }}?download=1">Download</a></td></tr>{% endfor %}
+  </tbody></table>
+  {% else %}<p class="muted">No reports yet. Generate one to capture the current state of the case.</p>{% endif %}
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/reports.js') }}"></script>{% endblock %}

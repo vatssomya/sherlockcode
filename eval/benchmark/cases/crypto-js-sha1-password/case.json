@@ -1,0 +1,14 @@
+{
+  "id": "crypto-js-sha1-password",
+  "kind": "vulnerable",
+  "category": "weak_crypto",
+  "description": "Node hashes passwords with SHA-1",
+  "expected": [
+    {
+      "category": "weak_crypto",
+      "file": "auth.js",
+      "line": 4,
+      "severity": "high"
+    }
+  ]
+}

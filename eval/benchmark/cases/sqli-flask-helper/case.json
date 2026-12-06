@@ -1,0 +1,14 @@
+{
+  "id": "sqli-flask-helper",
+  "kind": "vulnerable",
+  "category": "sqli",
+  "description": "Route passes input to a helper that formats SQL with %",
+  "expected": [
+    {
+      "category": "sqli",
+      "file": "repo.py",
+      "line": 7,
+      "severity": "critical"
+    }
+  ]
+}

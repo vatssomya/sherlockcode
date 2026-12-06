@@ -1,0 +1,14 @@
+{
+  "id": "creds-js-compare",
+  "kind": "vulnerable",
+  "category": "weak_credentials",
+  "description": "Express login accepts a hardcoded password",
+  "expected": [
+    {
+      "category": "weak_credentials",
+      "file": "server.js",
+      "line": 9,
+      "severity": "high"
+    }
+  ]
+}

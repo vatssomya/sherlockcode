@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Case files — Sherlock Code{% endblock %}
+{% block content %}
+<div style="max-width:1000px; margin:30px auto; padding:0 20px">
+  <div class="page-head"><div><h1>Case files</h1><p>Every investigation on this machine.</p></div>
+    <a class="btn btn-primary" href="{{ url_for('pages.index') }}">New investigation</a></div>
+  {% if cases %}
+  <div class="panel table-wrap" style="padding:6px 10px"><table class="data">
+    <thead><tr><th>Case</th><th>Source</th><th>Status</th><th>Open findings</th><th>Readiness</th><th>Opened (UTC)</th></tr></thead>
+    <tbody>{% for c in cases %}
+      <tr><td><a href="{{ url_for('pages.case', pid=c.id) }}">{{ c.name }}</a></td>
+        <td class="loc">{{ c.source_type }}{% if c.source_ref and c.source_type == 'github' %}<br>{{ c.source_ref }}{% endif %}</td>
+        <td><span class="pill {{ 'pill-ok' if c.status == 'complete' else 'pill-bad' if c.status == 'failed' else 'pill-warn' if c.status in ('partial', 'interrupted') else '' }}">{{ c.status }}</span></td>
+        <td>{{ c.n }}</td><td>{{ c.readiness|pct if c.readiness is not none else '—' }}</td><td class="muted">{{ c.created_at }}</td></tr>{% endfor %}
+    </tbody></table></div>
+  {% else %}<p class="empty">No investigations yet. <a href="{{ url_for('pages.index') }}">Start one</a>.</p>{% endif %}
+</div>
+{% endblock %}

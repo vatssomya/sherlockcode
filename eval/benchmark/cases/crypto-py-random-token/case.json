@@ -1,0 +1,14 @@
+{
+  "id": "crypto-py-random-token",
+  "kind": "vulnerable",
+  "category": "weak_crypto",
+  "description": "Password-reset token from the random module",
+  "expected": [
+    {
+      "category": "weak_crypto",
+      "file": "tokens.py",
+      "line": 6,
+      "severity": "medium"
+    }
+  ]
+}

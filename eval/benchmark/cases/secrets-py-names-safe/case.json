@@ -1,0 +1,7 @@
+{
+  "id": "secrets-py-names-safe",
+  "kind": "safe",
+  "category": "secrets",
+  "description": "Constants whose names contain 'secret'/'token' but hold no secret",
+  "expected": []
+}

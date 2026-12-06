@@ -1,0 +1,26 @@
+{% extends "case_base.html" %}
+{% set page_title = "Case Map" %}
+{% set suggestions = ['How are the components connected?', 'Explain the architecture', 'How does a request reach the database?'] %}
+{% block content %}
+<div class="page-head"><div><h1>Case Map</h1>
+  <p>How the code fits together, drawn only from relationships found in the code: imports, resolved calls,
+    frontend requests matched to routes, and database or service clients. Select a box to focus on its connections.</p></div>
+  <div class="btn-row">
+    <label class="sr-only" for="layer-filter">Show</label>
+    <select id="layer-filter" data-layer-filter style="width:auto">
+      <option value="">All layers</option><option value="security">Files with findings only</option>
+      <option value="connected">Connected files only</option></select>
+    <button class="btn btn-sm" type="button" data-reset-focus>Clear focus</button>
+  </div>
+</div>
+<div class="map-legend">
+  <span><i style="border-color:#45557A"></i>imports</span>
+  <span><i style="border-color:#3D6B8C"></i>calls</span>
+  <span><i style="border-color:var(--brass); border-top-style:dashed"></i>HTTP request (frontend → route)</span>
+  <span><i style="border-color:var(--cyan-dim)"></i>uses database / service</span>
+  <span><span class="sev sev-critical">n</span> open findings in the file</span>
+</div>
+<div class="map-wrap" data-casemap data-project="{{ project.id }}"><p class="muted" style="padding:20px">Drawing the map…</p></div>
+<div class="panel" style="margin-top:16px" data-node-detail><p class="muted">Select a box to see what it connects to.</p></div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/casemap.js') }}"></script>{% endblock %}

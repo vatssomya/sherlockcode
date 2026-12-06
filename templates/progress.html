@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Investigating {{ project.name }} — Sherlock Code{% endblock %}
+{% block content %}
+<div class="progress-wrap" data-job="{{ job.id }}">
+  <h1>Investigating {{ project.name }}</h1>
+  <p class="muted">The repository is ingested once; every lens afterwards reuses what is found here.
+    This page reflects the server's real progress.</p>
+  <ol class="stages" data-stages>
+    {% for s in job.stages_json %}
+    <li class="stage {{ s.status }}" data-stage="{{ s.key }}">
+      <span class="dot" aria-hidden="true"></span>
+      <div class="label">{{ s.label }}</div>
+      <div class="detail" data-detail>{{ s.detail }}</div>
+    </li>{% endfor %}
+  </ol>
+  <div data-outcome>
+    {% if job.status == 'failed' %}<div class="flash flash-error">{{ job.error }}</div>{% endif %}
+    {% if job.status == 'interrupted' %}<div class="flash flash-error">{{ job.error }}</div>{% endif %}
+  </div>
+  <div class="btn-row">
+    <a class="btn btn-ai" href="{{ url_for('pages.assistant', pid=project.id) }}" data-open-assistant
+       {% if not job.index_ready %}hidden{% endif %}>Ask the Assistant</a>
+    <a class="btn btn-primary" href="{{ url_for('pages.case', pid=project.id) }}" data-open-case
+       {% if job.status not in ('complete', 'partial') %}hidden{% endif %}>Open the case file</a>
+    <a class="btn" href="{{ url_for('pages.index') }}">Start another investigation</a>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/progress.js') }}"></script>{% endblock %}

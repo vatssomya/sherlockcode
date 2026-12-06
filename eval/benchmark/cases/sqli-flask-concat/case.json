@@ -1,0 +1,14 @@
+{
+  "id": "sqli-flask-concat",
+  "kind": "vulnerable",
+  "category": "sqli",
+  "description": "Query built by concatenation into a variable",
+  "expected": [
+    {
+      "category": "sqli",
+      "file": "app.py",
+      "line": 15,
+      "severity": "critical"
+    }
+  ]
+}

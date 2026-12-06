@@ -1,0 +1,14 @@
+{
+  "id": "config-django-debug",
+  "kind": "vulnerable",
+  "category": "insecure_config",
+  "description": "Django settings with DEBUG = True",
+  "expected": [
+    {
+      "category": "insecure_config",
+      "file": "settings.py",
+      "line": 4,
+      "severity": "high"
+    }
+  ]
+}

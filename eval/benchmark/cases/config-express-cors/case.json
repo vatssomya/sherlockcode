@@ -1,0 +1,14 @@
+{
+  "id": "config-express-cors",
+  "kind": "vulnerable",
+  "category": "insecure_config",
+  "description": "CORS reflects any origin with credentials",
+  "expected": [
+    {
+      "category": "insecure_config",
+      "file": "server.js",
+      "line": 7,
+      "severity": "high"
+    }
+  ]
+}

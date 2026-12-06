@@ -1,0 +1,11 @@
+question,expected,retrieved,recall
+How does login work?,shopapp/routes/auth.py,shopapp/routes/auth.py;shopapp/security.py;shopapp/routes/orders.py;shopapp/routes/users.py,1.0
+Which files depend on db.py?,shopapp/db.py;shopapp/routes/orders.py,shopapp/db.py;notifications-service/package.json;shopapp/routes/auth.py,0.5
+Where are passwords hashed?,shopapp/security.py,shopapp/security.py;shopapp/routes/auth.py,1.0
+How does a product search reach the database?,shopapp/routes/products.py;shopapp/db.py,shopapp/routes/products.py;shopapp/db.py;shopapp/routes/orders.py,1.0
+Explain the notifications service,notifications-service/routes/notifications.js,notifications-service/server.js;notifications-service/package.json;README.md;notifications-service/routes/notifications.js,1.0
+Where is the JWT verified?,notifications-service/server.js,notifications-service/server.js;shopapp/security.py;shopapp/config.py,1.0
+Which endpoint lists all users?,shopapp/routes/users.py,shopapp/routes/users.py;shopapp/routes/auth.py;shopapp/routes/orders.py;shopapp/security.py,1.0
+How are orders cancelled?,shopapp/routes/orders.py,shopapp/routes/orders.py;shopapp/db.py,1.0
+What configuration does the app load?,shopapp/config.py,,0.0
+How is the password reset token generated?,shopapp/security.py,shopapp/routes/auth.py;shopapp/security.py;notifications-service/server.js,1.0

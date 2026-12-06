@@ -1,0 +1,14 @@
+{
+  "id": "creds-py-seed",
+  "kind": "vulnerable",
+  "category": "weak_credentials",
+  "description": "Seed script creates an admin with password 'password'",
+  "expected": [
+    {
+      "category": "weak_credentials",
+      "file": "seed.py",
+      "line": 5,
+      "severity": "high"
+    }
+  ]
+}

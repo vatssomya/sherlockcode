@@ -1,0 +1,84 @@
+{% extends "case_base.html" %}
+{% from "_macros.html" import meter %}
+{% set page_title = "Deployment Readiness" %}
+{% set suggestions = ['Is this ready for deployment?', 'What should I fix first before deploying?', 'Do I need a privacy policy?'] %}
+{% block content %}
+<div class="page-head"><div><h1>Deployment readiness</h1>
+  <p>An estimate of how prepared this project is for real users, built only from evidence found in the code.
+    It is not a certification and cannot see your hosting, network or runtime.</p></div>
+  <button class="btn btn-sm" type="button" data-recompute="{{ project.id }}">Recalculate</button></div>
+{% if not a %}
+<p class="empty">No assessment yet. Run an investigation first.</p>
+{% else %}
+{% set color = 'var(--ok)' if a.overall >= 85 else 'var(--sev-medium)' if a.overall >= 70 else 'var(--sev-high)' if a.overall >= 50 else 'var(--sev-critical)' %}
+<section class="panel readiness-top">
+  <svg class="gauge" viewBox="0 0 220 220" role="img" aria-label="Estimated readiness {{ a.overall|pct }}">
+    <circle class="track" cx="110" cy="110" r="92"/>
+    <circle class="value" cx="110" cy="110" r="92" stroke="{{ color }}"
+            stroke-dasharray="{{ (578.05 * a.overall / 100)|round(1) }} 578.05"/>
+    <text x="110" y="118" font-size="46">{{ a.overall|pct }}</text>
+    <text x="110" y="148" font-size="15" fill="var(--muted)">estimated</text>
+  </svg>
+  <div>
+    <h2 style="font-size:1.8rem">{{ a.label }}</h2>
+    <p>Weighted average of {{ a.categories|selectattr('applicability', 'equalto', 'applicable')|rejectattr('score', 'none')|list|length }} applicable categories
+      {% if a.raw_overall != a.overall %}(uncapped {{ a.raw_overall|pct }}){% endif %}.
+      {{ a.categories|selectattr('applicability', 'equalto', 'not_applicable')|list|length }} categories do not apply to this
+      {{ (a.profile_json or {}).get('app_kind', 'project') }} and {{ a.categories|selectattr('applicability', 'equalto', 'unknown')|list|length }} could not be assessed; neither counts towards the score.</p>
+    {% if a.cap_reason %}<p class="notice warn">{{ a.cap_reason }}</p>{% endif %}
+    <p class="muted" style="font-size:.85rem">Bands: 85%+ Largely Ready · 70–84% Needs Improvement · 50–69% Significant Gaps · below 50% Not Ready.</p>
+  </div>
+</section>
+
+<div class="grid grid-main" style="margin-top:18px">
+  <section class="panel">
+    <div class="section-title"><h2>Categories</h2><span class="tech">open a row to see every point added or removed</span></div>
+    {% for c in a.categories %}
+    <details class="cat {{ 'na' if c.applicability != 'applicable' }}">
+      <summary><span>{{ c.name }} <span class="muted" style="font-size:.78rem">×{{ c.weight }}</span></span>
+        <span>{% if c.applicability == 'applicable' and c.score is not none %}{{ meter(c.score) }}{% else %}<span class="muted" style="font-size:.85rem">{{ c.applicability|replace('_', ' ')|capitalize }}</span>{% endif %}</span>
+        <span style="text-align:right">{{ c.score|pct if c.applicability == 'applicable' else '' }}</span></summary>
+      <div class="body">
+        <p class="muted">{{ c.reason }}</p>
+        {% if c.evidence %}<ul>{% for e in c.evidence %}
+          <li>{{ e.text }} <span class="{{ 'effect-pos' if e.effect > 0 else 'effect-neg' if e.effect < 0 else 'effect-zero' }}">{{ ('+' if e.effect > 0 else '') ~ e.effect if e.effect else '' }}</span>
+            {% if e.finding_id %}<a href="{{ url_for('pages.finding', fid=e.finding_id) }}">open</a>{% endif %}</li>{% endfor %}</ul>{% endif %}
+        {% if c.recommendation %}<p><span class="lvl lvl-{{ c.recommendation.level.split()[0] }}">{{ c.recommendation.level }}</span> {{ c.recommendation.text }}</p>{% endif %}
+      </div>
+    </details>
+    {% endfor %}
+  </section>
+
+  <div class="stack">
+    <section class="panel">
+      <h2>Top blockers</h2>
+      {% if a.blockers_json %}<ol style="padding-left:20px; margin:0">{% for b in a.blockers_json %}
+        <li style="margin-bottom:6px">{% if b.finding_id %}<a href="{{ url_for('pages.finding', fid=b.finding_id) }}">{{ b.title }}</a>{% else %}{{ b.title }}{% endif %}
+          <div class="muted loc">{{ b.severity }} · {{ b.location }}</div></li>{% endfor %}</ol>
+      {% else %}<p class="muted">No critical or high findings and no required items.</p>{% endif %}
+    </section>
+    <section class="panel roadmap">
+      <h2>Improvement roadmap</h2>
+      {% set rm = a.roadmap_json or {} %}
+      <h3><span class="swatch" style="background:var(--sev-critical)"></span>High priority</h3>
+      <ul>{% for i in rm.get('high', []) %}<li>{{ i.text }}<div class="muted loc">{{ i.detail }}</div></li>{% else %}<li class="muted">Nothing urgent.</li>{% endfor %}</ul>
+      <h3><span class="swatch" style="background:var(--sev-medium)"></span>Medium priority</h3>
+      <ul>{% for i in rm.get('medium', []) %}<li>{{ i.text }} <span class="muted">({{ i.detail }})</span></li>{% else %}<li class="muted">No weak categories below 70%.</li>{% endfor %}</ul>
+      <h3><span class="swatch" style="background:var(--sev-low)"></span>Product and UX improvements</h3>
+      <ul>{% for i in rm.get('ux', []) %}<li>{{ i.text }} <span class="muted">({{ i.detail }})</span></li>{% else %}<li class="muted">No frontend gaps detected, or no HTML frontend.</li>{% endfor %}</ul>
+    </section>
+    <section class="panel">
+      <h2>Product features</h2>
+      <p class="muted" style="font-size:.86rem">Recommended only when the detected application needs them.</p>
+      <table class="data feature-table"><tbody>{% for x in a.features_json or [] %}
+        <tr><td>{{ x.feature }}</td><td><span class="lvl lvl-{{ x.status.split()[0] }}">{{ x.status }}</span></td><td style="font-size:.86rem">{{ x.reason }}</td></tr>{% endfor %}</tbody></table>
+    </section>
+    <section class="panel panel-quiet">
+      <h3>Limitations of this assessment</h3>
+      <ul style="padding-left:18px; font-size:.88rem; color:var(--paper-dim)">{% for l in a.limitations_json or [] %}<li>{{ l }}</li>{% endfor %}</ul>
+    </section>
+  </div>
+</div>
+{% endif %}
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/readiness.js') }}"></script>{% endblock %}

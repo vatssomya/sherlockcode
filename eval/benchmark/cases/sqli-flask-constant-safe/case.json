@@ -1,0 +1,7 @@
+{
+  "id": "sqli-flask-constant-safe",
+  "kind": "safe",
+  "category": "sqli",
+  "description": "f-string with a constant table name only (no user input)",
+  "expected": []
+}

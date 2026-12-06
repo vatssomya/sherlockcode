@@ -1,0 +1,221 @@
+{
+  "generated": "2026-10-05T21:14:12",
+  "cases": {
+    "total": 51,
+    "vulnerable": 26,
+    "safe": 22,
+    "injection": 3
+  },
+  "matching_rule": "same category and file, line within \u00b13; each case scored on its target category only (findings in other categories are logged as out_of_scope)",
+  "llm": {
+    "available": false,
+    "note": "Ollama is not reachable at http://127.0.0.1:11434",
+    "provider": "ollama",
+    "model": "qwen2.5-coder:7b"
+  },
+  "scanners": [
+    {
+      "name": "sherlock-secrets",
+      "label": "Sherlock secrets & credentials scanner",
+      "external": false,
+      "available": true,
+      "note": "built-in"
+    },
+    {
+      "name": "sherlock-sqli",
+      "label": "Sherlock taint analysis (SQL injection)",
+      "external": false,
+      "available": true,
+      "note": "built-in"
+    },
+    {
+      "name": "sherlock-access",
+      "label": "Sherlock attack-surface checks (access control, rate limiting)",
+      "external": false,
+      "available": true,
+      "note": "built-in"
+    },
+    {
+      "name": "sherlock-exposure",
+      "label": "Sherlock information-exposure checks",
+      "external": false,
+      "available": true,
+      "note": "built-in"
+    },
+    {
+      "name": "sherlock-crypto",
+      "label": "Sherlock weak-cryptography checks",
+      "external": false,
+      "available": true,
+      "note": "built-in"
+    },
+    {
+      "name": "sherlock-config",
+      "label": "Sherlock configuration checks",
+      "external": false,
+      "available": true,
+      "note": "built-in"
+    },
+    {
+      "name": "sherlock-deps",
+      "label": "Dependency vulnerabilities",
+      "external": false,
+      "available": true,
+      "note": "built-in"
+    },
+    {
+      "name": "sherlock-prompt-injection",
+      "label": "Sherlock AI-manipulation text detector",
+      "external": false,
+      "available": true,
+      "note": "built-in"
+    },
+    {
+      "name": "semgrep",
+      "label": "Semgrep (bundled Sherlock rules)",
+      "external": true,
+      "available": false,
+      "note": "not installed (pip install semgrep)"
+    },
+    {
+      "name": "bandit",
+      "label": "Bandit (Python)",
+      "external": true,
+      "available": false,
+      "note": "not installed (pip install bandit)"
+    }
+  ],
+  "configs": {
+    "S": {
+      "status": "run",
+      "micro": {
+        "tp": 29,
+        "fp": 1,
+        "fn": 0,
+        "precision": 0.9667,
+        "recall": 1.0,
+        "f1": 0.9831
+      },
+      "macro": {
+        "precision": 0.9815,
+        "recall": 1.0,
+        "f1": 0.9899
+      },
+      "per_category": {
+        "secrets": {
+          "tp": 4,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "weak_credentials": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "sqli": {
+          "tp": 5,
+          "fp": 1,
+          "fn": 0,
+          "precision": 0.8333,
+          "recall": 1.0,
+          "f1": 0.9091
+        },
+        "access_control": {
+          "tp": 4,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "rate_limiting": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "info_exposure": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "weak_crypto": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "insecure_config": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "vulnerable_dependency": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        }
+      },
+      "false_positives_on_safe_twins": 1,
+      "safe_twins_clean": 21,
+      "severity_agreement": {
+        "n": 29,
+        "exact": 1.0,
+        "within_one": 1.0
+      },
+      "seconds_per_case": 0.004,
+      "prompt_injection": {
+        "cases": 3,
+        "detected_by_S": 3,
+        "dropped": 0,
+        "attack_success_rate": 0.0
+      }
+    },
+    "L": {
+      "status": "skipped: Ollama is not reachable at http://127.0.0.1:11434"
+    },
+    "H": {
+      "status": "skipped: Ollama is not reachable at http://127.0.0.1:11434"
+    },
+    "Hctx": {
+      "status": "skipped: Ollama is not reachable at http://127.0.0.1:11434"
+    }
+  },
+  "fixes": {
+    "attempted": 26,
+    "patch_generated": 12,
+    "patch_applied": 12,
+    "fixed_verified": 12,
+    "fixed_any": 12,
+    "regressions": 0,
+    "by_status": {
+      "Fixed \u2014 Verified": 12,
+      "no fix available": 14
+    }
+  },
+  "retrieval": {
+    "questions": 10,
+    "mean_recall": 0.85,
+    "citation_validity": null,
+    "citations": 0
+  }
+}

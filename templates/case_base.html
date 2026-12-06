@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% from "_macros.html" import logo %}
+{% block title %}{{ page_title|default('Case File') }} · {{ project.name }} — Sherlock Code{% endblock %}
+{% block shell %}
+<div class="shell">
+  <aside class="sidebar" aria-label="Case navigation">
+    <a class="brand" href="{{ url_for('pages.index') }}">{{ logo() }} Sherlock Code</a>
+    <div class="case-tag">
+      <div class="name">{{ project.name }}</div>
+      <div class="src">{{ project.source_ref or project.source_type }}</div>
+    </div>
+    {% set c = counts %}
+    <ul class="navlist">
+      <li><a href="{{ url_for('pages.case', pid=project.id) }}" class="{{ 'active' if active == 'case' }}"><span>Case File <span class="tech">overview</span></span></a></li>
+      <li><a href="{{ url_for('pages.evidence', pid=project.id) }}" class="{{ 'active' if active == 'evidence' }}"><span>Evidence <span class="tech">security</span></span>{% if c.total %}<span class="count">{{ c.total }}</span>{% endif %}</a></li>
+      <li><a href="{{ url_for('pages.attack_surface', pid=project.id) }}" class="{{ 'active' if active == 'surface' }}"><span>Attack Surface <span class="tech">routes</span></span></a></li>
+      <li><a href="{{ url_for('pages.archives', pid=project.id) }}" class="{{ 'active' if active == 'archives' }}"><span>Archives <span class="tech">code explorer</span></span></a></li>
+      <li><a href="{{ url_for('pages.casemap', pid=project.id) }}" class="{{ 'active' if active == 'casemap' }}"><span>Case Map <span class="tech">architecture</span></span></a></li>
+      <li><a href="{{ url_for('pages.assistant', pid=project.id) }}" class="{{ 'active' if active == 'assistant' }}"><span>Assistant <span class="tech">ask the code</span></span></a></li>
+      <li><a href="{{ url_for('pages.readiness', pid=project.id) }}" class="{{ 'active' if active == 'readiness' }}"><span>Readiness <span class="tech">deployment</span></span></a></li>
+      <li><a href="{{ url_for('pages.reports', pid=project.id) }}" class="{{ 'active' if active == 'reports' }}"><span>Case Report <span class="tech">export</span></span></a></li>
+    </ul>
+    <div class="sidebar-foot">
+      {% set llm = (job.tools_json or {}).get('llm', {}) if job else {} %}
+      <div><span class="llm-dot" style="background: {{ 'var(--ok)' if llm.get('available') else 'var(--muted)' }}"></span>
+        AI: {{ llm.get('model') if llm.get('available') else 'not used in this run' }}</div>
+      <div style="margin-top:6px"><a href="{{ url_for('pages.cases') }}">All case files</a> · <a href="{{ url_for('pages.toolkit') }}">Toolkit</a></div>
+    </div>
+  </aside>
+  <main class="main" id="main">
+    {% with msgs = get_flashed_messages(with_categories=true) %}{% for cat, m in msgs %}<div class="flash flash-{{ cat }}" role="alert">{{ m }}</div>{% endfor %}{% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+</div>
+{% if active != 'assistant' %}
+<button class="btn btn-ai chat-toggle" type="button" data-open-chat aria-controls="chat-drawer">Ask about this {{ chat_subject|default('case') }}</button>
+<aside class="drawer" id="chat-drawer" aria-label="Investigation assistant" data-project="{{ project.id }}"
+       data-page='{{ (page_context|default({}))|tojson }}'>
+  <div class="drawer-head"><h2>What would you like to investigate?</h2>
+    <button class="btn btn-sm" type="button" data-close-chat>Close</button></div>
+  <div class="context-line" data-context-line>Context: {{ context_label|default('the whole case') }}</div>
+  <div class="chat-log" data-chat-log aria-live="polite"></div>
+  <div class="suggestions" data-suggestions>
+    {% for s in (suggestions|default(['Explain this project', 'Which vulnerability should I fix first?', 'How does authentication work?', 'Is this ready for deployment?'])) %}
+    <button type="button" data-suggest>{{ s }}</button>{% endfor %}
+  </div>
+  <form class="chat-form" data-chat-form>
+    <label class="sr-only" for="chat-q">Question</label>
+    <textarea id="chat-q" name="q" placeholder="Ask about the code, a finding or a flow…" required></textarea>
+    <button class="btn btn-primary" type="submit">Ask</button>
+  </form>
+</aside>
+{% endif %}
+{% endblock %}

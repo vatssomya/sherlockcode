@@ -1,0 +1,7 @@
+{
+  "id": "config-flask-env-safe",
+  "kind": "safe",
+  "category": "insecure_config",
+  "description": "Debug driven by an environment variable",
+  "expected": []
+}

@@ -1,0 +1,7 @@
+{
+  "id": "creds-py-hash-safe",
+  "kind": "safe",
+  "category": "weak_credentials",
+  "description": "Password verified against a stored hash",
+  "expected": []
+}

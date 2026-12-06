@@ -1,0 +1,144 @@
+{% extends "case_base.html" %}
+{% from "_macros.html" import sev, status_class %}
+{% set page_title = f.title %}
+{% set page_context = {'finding_id': f.id, 'file': f.file} %}
+{% set context_label = 'evidence #' ~ f.id ~ ' — ' ~ f.title %}
+{% set chat_subject = 'finding' %}
+{% set suggestions = ['Why is this finding dangerous?', 'Follow this data flow', 'Are there similar issues elsewhere?', 'Generate a fix', 'Did the fix solve the problem?'] %}
+{% set ai = f.ai_json or {} %}
+{% block content %}
+<div class="crumbs"><a href="{{ url_for('pages.evidence', pid=project.id) }}">Evidence</a> / #{{ f.id }}</div>
+<div class="page-head" style="margin-bottom:10px">
+  <div>
+    <h1>{{ f.title }}</h1>
+    <div class="finding-head">
+      {{ sev(f.severity) }}
+      <span class="pill">{{ cat.name }}</span>
+      <span class="pill">{{ f.cwe }}</span>
+      <span class="pill">Confidence: {{ f.confidence }}</span>
+      {% if f.is_candidate %}<span class="pill pill-warn">Heuristic candidate — needs judgement</span>{% endif %}
+      {% if f.status != 'open' %}<span class="pill">{{ f.status|replace('_', ' ') }}</span>{% endif %}
+    </div>
+    <p class="loc" style="margin-top:6px">{{ f.file }}{% if f.line_start %}:{{ f.line_start }}{% endif %}
+      {% if f.file %} · <a href="{{ url_for('pages.archives', pid=project.id) }}?file={{ f.file|urlencode }}&line={{ f.line_start }}">open in Archives</a>{% endif %}</p>
+  </div>
+  <div class="btn-row">
+    <button class="btn btn-primary" type="button" data-fix="{{ f.id }}">Generate &amp; validate a fix</button>
+    <button class="btn btn-ai" type="button" data-triage="{{ f.id }}" {% if not llm[0] %}disabled title="{{ llm[1] }}"{% endif %}>{{ 'Re-run' if f.ai_status == 'done' else 'Run' }} AI triage</button>
+  </div>
+</div>
+{% if f.severity != f.base_severity %}<p class="notice">Effective severity {{ f.severity|sevlabel }} (scanner said {{ f.base_severity|sevlabel }}). {{ ai.get('severity_note', '') }}</p>{% endif %}
+
+<div class="grid grid-main" style="margin-top:16px">
+  <div class="stack">
+    <section class="panel">
+      <div class="section-title"><h2>The code</h2><span class="tech">{{ f.file }}</span></div>
+      {% if code %}
+      <div class="codeview">{% for n, t in code %}<div class="ln {{ 'hl' if f.line_start and n >= f.line_start and n <= (f.line_end or f.line_start) }}"><span class="n">{{ n }}</span><span class="t">{{ t }}</span></div>{% endfor %}</div>
+      {% elif f.snippet %}<pre class="code-block"><code>{{ f.snippet }}</code></pre>{% endif %}
+    </section>
+
+    <section class="panel">
+      <div class="section-title"><h2>Deterministic evidence</h2><span class="tech">what the scanners actually found</span></div>
+      <p>{{ f.message }}</p>
+      <ul class="evidence-list">{% for e in evidence %}
+        <li><strong>{{ e.tool }}</strong> · <code>{{ e.rule_id }}</code>{% if e.line %} at line {{ e.line }}{% endif %}
+          {% if e.message and e.message != f.message %}<div class="muted" style="font-size:.88rem">{{ e.message }}</div>{% endif %}
+          {% set d = e.data_json or {} %}{% if d.masked %}<div class="muted" style="font-size:.85rem">Masked value: {{ d.masked if d.masked is string else d.masked|tojson }}</div>{% endif %}</li>{% endfor %}
+      </ul>
+      {% if (f.related_json or {}).get('exposure') %}<p class="muted" style="margin-top:10px">Exposure: {{ f.related_json.exposure }}.</p>{% endif %}
+    </section>
+
+    {% if f.trail_json %}
+    <section class="panel">
+      <div class="section-title"><h2>Follow the trail</h2><span class="tech">data flow from source to sink, derived from the code</span></div>
+      <ol class="trail">
+        {% for t in f.trail_json %}
+        <li class="{{ t.kind }}">
+          <div class="kind">{{ {'source': 'Where the input enters', 'propagation': 'Passed along', 'call': 'Handed to another function', 'sink': 'Where it becomes dangerous', 'note': 'Note'}.get(t.kind, t.kind) }}</div>
+          <div>{{ t.label }}</div>
+          <div class="where"><a href="{{ url_for('pages.archives', pid=project.id) }}?file={{ t.file|urlencode }}&line={{ t.line }}">{{ t.file }}:{{ t.line }}</a></div>
+          {% if t.code %}<code>{{ t.code }}</code>{% endif %}
+        </li>{% endfor %}
+      </ol>
+    </section>
+    {% endif %}
+
+    {% if route %}
+    <section class="panel">
+      <div class="section-title"><h2>Endpoint</h2><span class="tech">from the attack surface map</span></div>
+      <dl class="kv">
+        <dt>Route</dt><dd><code>{{ route.method }} {{ route.path }}</code></dd>
+        <dt>Handler</dt><dd><code>{{ route.handler }}</code> in {{ route.file }}:{{ route.line }}</dd>
+        <dt>Authentication</dt><dd>{{ route.auth }} — {{ route.auth_evidence }}</dd>
+        <dt>Authorization</dt><dd>{{ route.authz|replace('_', ' ') }} — {{ route.authz_evidence }}</dd>
+        <dt>Rate limit</dt><dd>{{ route.rate_limit }}</dd>
+      </dl>
+      <button class="btn btn-sm" type="button" data-trail-route="{{ route.id }}" data-project="{{ project.id }}" style="margin-top:10px">Trace this request</button>
+      <div data-trail-out></div>
+    </section>
+    {% endif %}
+
+    <section class="panel" id="solution">
+      <div class="section-title"><h2>Solution</h2><span class="tech">patches are applied only to a disposable copy</span></div>
+      <p><strong>Recommended approach:</strong> {{ ai.get('remediation') or cat.hint }}</p>
+      <div data-fix-out></div>
+      {% for p in patches %}
+      {% set v = p.validation %}
+      <div class="panel panel-quiet" style="margin-top:14px">
+        <div style="display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; align-items:baseline">
+          <div><span class="status-badge {{ status_class(v.status if v else '') }}">{{ v.status if v else 'Not validated' }}</span>
+            <span class="muted"> · {{ 'AI-generated' if p.origin == 'ai' else 'rule-based' }} patch #{{ p.id }}, attempt {{ p.attempt }} · {{ p.created_at }}</span></div>
+          {% if p.diff %}<a class="btn btn-sm" href="{{ url_for('api.patch_diff', patch_id=p.id) }}">Download .patch</a>{% endif %}
+        </div>
+        {% if p.explanation %}<div style="margin-top:8px">{{ p.explanation|md(project.id) }}</div>{% endif %}
+        {% if p.diff %}<div class="diff" data-diff>{{ p.diff }}</div>{% elif p.apply_error %}<p class="flash flash-error">{{ p.apply_error }}</p>{% endif %}
+        {% if v %}<ul class="validation-steps">{% for s in v.steps_json %}
+          <li><span class="mark-{{ s.status }}" aria-label="{{ s.status }}">{{ {'pass': '✓', 'fail': '✗', 'warn': '!', 'skip': '–'}.get(s.status, '?') }}</span>
+            <span><strong>{{ s.name }}</strong> — {{ s.detail }}</span></li>{% endfor %}</ul>{% endif %}
+      </div>
+      {% endfor %}
+      <p class="muted" style="font-size:.84rem; margin-top:12px">The original project is never modified. A "Fixed — Verified" status means the evidence is gone and nothing new appeared — not that the whole application is secure.</p>
+    </section>
+  </div>
+
+  <div class="stack">
+    <section class="ai-box" data-ai-box>
+      <div class="ai-label">AI analysis {% if f.ai_status == 'done' %}· {{ ai.get('model') }}{% endif %}</div>
+      {% if f.ai_status == 'done' %}
+        <p><strong>Verdict:</strong> {{ {'likely_true': 'Likely a real, exploitable issue', 'likely_false_positive': 'Likely a false positive', 'uncertain': 'Uncertain'}.get(f.ai_verdict, f.ai_verdict) }}
+          · proposed severity {{ ai.get('severity')|sevlabel }}</p>
+        <h4>Why it is vulnerable</h4>{{ ai.get('reason')|md(project.id) }}
+        {% if ai.get('exploitability') %}<h4>Exploitability</h4>{{ ai.exploitability|md(project.id) }}{% endif %}
+        {% if ai.get('impact') %}<h4>Security impact</h4>{{ ai.impact|md(project.id) }}{% endif %}
+        {% if ai.get('root_cause') %}<h4>Root cause</h4>{{ ai.root_cause|md(project.id) }}{% endif %}
+        {% if f.ai_verdict == 'likely_false_positive' %}<p class="notice warn">The AI thinks this is a false positive. The evidence stays listed; mark it yourself if you agree.</p>{% endif %}
+      {% elif f.ai_status == 'failed' %}
+        <p>AI triage failed: {{ ai.get('error') }}</p>
+      {% else %}
+        <p class="muted">Not reviewed by AI yet{% if not llm[0] %} — {{ llm[1] }}{% endif %}.</p>
+        <h4>Why this category matters</h4><p>{{ cat.hint }}</p>
+      {% endif %}
+    </section>
+
+    <section class="panel">
+      <h3>Your verdict</h3>
+      <p class="muted" style="font-size:.87rem">Only you can close evidence. The AI can't.</p>
+      <div class="btn-row">
+        {% for st, label in [('open', 'Open'), ('false_positive', 'False positive'), ('accepted_risk', 'Accept risk'), ('resolved', 'Resolved')] %}
+        <button class="btn btn-sm {{ 'btn-primary' if f.status == st }}" type="button" data-status="{{ st }}" data-finding="{{ f.id }}">{{ label }}</button>{% endfor %}
+      </div>
+    </section>
+
+    {% if similar %}
+    <section class="panel">
+      <h3>Similar evidence elsewhere</h3>
+      <ul class="evidence-list">{% for s in similar %}
+        <li>{{ sev(s.severity) }} <a href="{{ url_for('pages.finding', fid=s.id) }}">{{ s.title }}</a><br><span class="loc">{{ s.file }}:{{ s.line_start }}</span></li>{% endfor %}</ul>
+    </section>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/trail.js') }}"></script>
+<script src="{{ url_for('static', filename='js/finding.js') }}"></script>{% endblock %}

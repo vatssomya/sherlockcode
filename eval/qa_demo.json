@@ -1,0 +1,15 @@
+{
+  "_comment": "Retrieval/citation evaluation on demo_repo. expected_files: files a correct answer must draw on.",
+  "questions": [
+    {"q": "How does login work?", "expected_files": ["shopapp/routes/auth.py"]},
+    {"q": "Which files depend on db.py?", "expected_files": ["shopapp/db.py", "shopapp/routes/orders.py"]},
+    {"q": "Where are passwords hashed?", "expected_files": ["shopapp/security.py"]},
+    {"q": "How does a product search reach the database?", "expected_files": ["shopapp/routes/products.py", "shopapp/db.py"]},
+    {"q": "Explain the notifications service", "expected_files": ["notifications-service/routes/notifications.js"]},
+    {"q": "Where is the JWT verified?", "expected_files": ["notifications-service/server.js"]},
+    {"q": "Which endpoint lists all users?", "expected_files": ["shopapp/routes/users.py"]},
+    {"q": "How are orders cancelled?", "expected_files": ["shopapp/routes/orders.py"]},
+    {"q": "What configuration does the app load?", "expected_files": ["shopapp/config.py"]},
+    {"q": "How is the password reset token generated?", "expected_files": ["shopapp/security.py"]}
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "id": "idor-express-owner-safe",
+  "kind": "safe",
+  "category": "access_control",
+  "description": "Express query scoped to req.user",
+  "expected": []
+}

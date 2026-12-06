@@ -1,0 +1,12 @@
+config,category,tp,fp,fn,precision,recall,f1
+S,secrets,4,0,0,1.0,1.0,1.0
+S,weak_credentials,3,0,0,1.0,1.0,1.0
+S,sqli,5,1,0,0.8333,1.0,0.9091
+S,access_control,4,0,0,1.0,1.0,1.0
+S,rate_limiting,2,0,0,1.0,1.0,1.0
+S,info_exposure,3,0,0,1.0,1.0,1.0
+S,weak_crypto,3,0,0,1.0,1.0,1.0
+S,insecure_config,3,0,0,1.0,1.0,1.0
+S,vulnerable_dependency,2,0,0,1.0,1.0,1.0
+S,MICRO,29,1,0,0.9667,1.0,0.9831
+S,MACRO,,,,0.9815,1.0,0.9899

@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}{{ code }} — Sherlock Code{% endblock %}
+{% block content %}
+<div style="max-width:640px; margin:12vh auto; padding:0 20px">
+  <h1>{{ 'Nothing here' if code == 404 else 'That request could not be handled' }}</h1>
+  <p>{{ message }}</p>
+  <a class="btn btn-primary" href="{{ url_for('pages.index') }}">Back to the start</a>
+</div>
+{% endblock %}

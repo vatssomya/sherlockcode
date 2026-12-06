@@ -1,0 +1,14 @@
+{
+  "id": "crypto-py-md5-password",
+  "kind": "vulnerable",
+  "category": "weak_crypto",
+  "description": "Passwords stored as unsalted MD5",
+  "expected": [
+    {
+      "category": "weak_crypto",
+      "file": "auth.py",
+      "line": 5,
+      "severity": "high"
+    }
+  ]
+}

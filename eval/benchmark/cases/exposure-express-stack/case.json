@@ -1,0 +1,14 @@
+{
+  "id": "exposure-express-stack",
+  "kind": "vulnerable",
+  "category": "info_exposure",
+  "description": "Error stack sent to the client",
+  "expected": [
+    {
+      "category": "info_exposure",
+      "file": "server.js",
+      "line": 11,
+      "severity": "high"
+    }
+  ]
+}

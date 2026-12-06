@@ -1,0 +1,14 @@
+{
+  "id": "exposure-flask-traceback",
+  "kind": "vulnerable",
+  "category": "info_exposure",
+  "description": "Full traceback returned to the client",
+  "expected": [
+    {
+      "category": "info_exposure",
+      "file": "app.py",
+      "line": 18,
+      "severity": "high"
+    }
+  ]
+}

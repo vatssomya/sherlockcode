@@ -1,0 +1,7 @@
+# Required
+Flask>=3.0
+pydantic>=2.5
+
+# Optional analysers (recommended; Sherlock Code works without them)
+#   pip install semgrep bandit
+# Dependency intelligence: install osv-scanner (https://google.github.io/osv-scanner/)

@@ -1,0 +1,7 @@
+{
+  "id": "crypto-py-secrets-safe",
+  "kind": "safe",
+  "category": "weak_crypto",
+  "description": "Tokens from secrets, passwords with werkzeug",
+  "expected": []
+}

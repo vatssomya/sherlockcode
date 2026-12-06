@@ -1,0 +1,7 @@
+{
+  "id": "sqli-express-param-safe",
+  "kind": "safe",
+  "category": "sqli",
+  "description": "Express bound parameters",
+  "expected": []
+}

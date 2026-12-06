@@ -1,0 +1,14 @@
+{
+  "id": "idor-express-messages",
+  "kind": "vulnerable",
+  "category": "access_control",
+  "description": "Express returns any message by ID",
+  "expected": [
+    {
+      "category": "access_control",
+      "file": "server.js",
+      "line": 8,
+      "severity": "high"
+    }
+  ]
+}

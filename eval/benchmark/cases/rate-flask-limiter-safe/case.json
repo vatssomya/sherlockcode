@@ -1,0 +1,7 @@
+{
+  "id": "rate-flask-limiter-safe",
+  "kind": "safe",
+  "category": "rate_limiting",
+  "description": "Flask-Limiter with default limits",
+  "expected": []
+}

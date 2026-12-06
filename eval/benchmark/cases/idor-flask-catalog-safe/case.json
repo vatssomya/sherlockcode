@@ -1,0 +1,7 @@
+{
+  "id": "idor-flask-catalog-safe",
+  "kind": "safe",
+  "category": "access_control",
+  "description": "Public product catalogue lookup by ID",
+  "expected": []
+}

@@ -1,0 +1,7 @@
+{
+  "id": "deps-js-safe",
+  "kind": "safe",
+  "category": "vulnerable_dependency",
+  "description": "Patched lodash",
+  "expected": []
+}

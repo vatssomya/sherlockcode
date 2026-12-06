@@ -1,0 +1,7 @@
+{
+  "id": "exposure-flask-generic-safe",
+  "kind": "safe",
+  "category": "info_exposure",
+  "description": "Exception logged, generic message returned",
+  "expected": []
+}

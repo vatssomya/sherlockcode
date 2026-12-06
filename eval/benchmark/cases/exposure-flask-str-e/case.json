@@ -1,0 +1,14 @@
+{
+  "id": "exposure-flask-str-e",
+  "kind": "vulnerable",
+  "category": "info_exposure",
+  "description": "Exception text returned to the client",
+  "expected": [
+    {
+      "category": "info_exposure",
+      "file": "app.py",
+      "line": 17,
+      "severity": "medium"
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "id": "secrets-py-env-safe",
+  "kind": "safe",
+  "category": "secrets",
+  "description": "API key read from the environment",
+  "expected": []
+}

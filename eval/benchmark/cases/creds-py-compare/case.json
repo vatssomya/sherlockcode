@@ -1,0 +1,14 @@
+{
+  "id": "creds-py-compare",
+  "kind": "vulnerable",
+  "category": "weak_credentials",
+  "description": "Hardcoded admin/admin123 login check",
+  "expected": [
+    {
+      "category": "weak_credentials",
+      "file": "app.py",
+      "line": 15,
+      "severity": "high"
+    }
+  ]
+}

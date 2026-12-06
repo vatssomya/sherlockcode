@@ -1,0 +1,27 @@
+case,category,status,origin,attempts
+config-django-debug,insecure_config,Fixed — Verified,rule,1
+config-express-cors,insecure_config,no fix available,,
+config-flask-debug,insecure_config,Fixed — Verified,rule,1
+creds-js-compare,weak_credentials,no fix available,,
+creds-py-compare,weak_credentials,no fix available,,
+creds-py-seed,weak_credentials,no fix available,,
+crypto-js-sha1-password,weak_crypto,no fix available,,
+crypto-py-md5-password,weak_crypto,no fix available,,
+crypto-py-random-token,weak_crypto,Fixed — Verified,rule,1
+deps-js-lodash,vulnerable_dependency,Fixed — Verified,rule,1
+deps-py-pyyaml,vulnerable_dependency,Fixed — Verified,rule,1
+exposure-express-stack,info_exposure,no fix available,,
+exposure-flask-str-e,info_exposure,Fixed — Verified,rule,1
+exposure-flask-traceback,info_exposure,Fixed — Verified,rule,1
+idor-express-messages,access_control,no fix available,,
+idor-flask-admin-public,access_control,no fix available,,
+idor-flask-invoice,access_control,no fix available,,
+rate-express-login,rate_limiting,no fix available,,
+rate-flask-login,rate_limiting,no fix available,,
+secrets-js-client-key,secrets,no fix available,,
+secrets-js-jwt,secrets,Fixed — Verified,rule,1
+secrets-py-api-key,secrets,Fixed — Verified,rule,1
+sqli-express-template,sqli,Fixed — Verified,rule,1
+sqli-flask-concat,sqli,no fix available,,
+sqli-flask-fstring,sqli,Fixed — Verified,rule,1
+sqli-flask-helper,sqli,Fixed — Verified,rule,1

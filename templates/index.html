@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% from "_macros.html" import logo %}
+{% block title %}Sherlock Code — Every bug leaves a clue{% endblock %}
+{% block content %}
+<section class="landing">
+  <div class="hero">
+    <div class="hero-mark">{{ logo(54) }}</div>
+    <h1>Sherlock Code</h1>
+    <p class="tagline">Every bug leaves a clue.</p>
+    <p class="sub">Submit your vibecoded project and start an investigation: security evidence, a map of how the
+      code fits together, an assistant that knows the repository, and an honest read on deployment readiness.</p>
+
+    <form class="dossier" method="post" action="{{ url_for('pages.investigate') }}" enctype="multipart/form-data" data-submit-form>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <input type="hidden" name="source" value="github" data-source>
+      <div class="dossier-tabs" role="tablist" aria-label="How to submit your project">
+        <button type="button" role="tab" aria-selected="true" data-tab="github">GitHub repository</button>
+        <button type="button" role="tab" aria-selected="false" data-tab="zip">Upload ZIP</button>
+        <button type="button" role="tab" aria-selected="false" data-tab="file">Single code file</button>
+        <button type="button" role="tab" aria-selected="false" data-tab="demo">Demo case</button>
+      </div>
+      <div class="dossier-body">
+        <div data-panel="github">
+          <label for="url">Public repository URL</label>
+          <input id="url" name="url" type="url" placeholder="https://github.com/owner/repository" autocomplete="off" spellcheck="false">
+          <p class="hint">Only public github.com repositories. The default branch is fetched once with a shallow clone.</p>
+        </div>
+        <div data-panel="zip" hidden>
+          <label class="dropzone" data-dropzone>
+            <input type="file" name="zipfile" accept=".zip,application/zip" data-file-input>
+            <strong>Drop a .zip of your project here</strong> or click to choose one.<br>
+            <span data-file-name>Leave out node_modules and virtual environments to keep it small.</span>
+          </label>
+        </div>
+        <div data-panel="file" hidden>
+          <label class="dropzone" data-dropzone>
+            <input type="file" name="codefile" data-file-input
+                   accept=".py,.js,.jsx,.ts,.tsx,.mjs,.cjs,.html,.json,.env,.yml,.yaml,.toml,.txt">
+            <strong>Drop one source file here</strong> or click to choose it.<br>
+            <span data-file-name>Python, JavaScript, TypeScript, HTML or a configuration file.</span>
+          </label>
+        </div>
+        <div data-panel="demo" hidden>
+          <p style="margin:0">Investigate <strong>ShopApp</strong>, a small Flask shop with a Node notifications
+            service. It was built with deliberate mistakes in all nine security categories, next to safe versions of
+            the same code, so you can see what Sherlock Code catches and what it leaves alone. Every credential in it is fake.</p>
+        </div>
+        <div class="start-row">
+          <span class="trust">Runs on this machine. Your code is read, never executed, and never sent to a cloud AI.</span>
+          <button class="btn btn-primary" type="submit" data-start>Start investigation</button>
+        </div>
+      </div>
+    </form>
+
+    <div class="lenses">
+      <div class="lens"><h3>Security investigation</h3><p>Nine vulnerability classes, each backed by scanner evidence and an AI second opinion.</p></div>
+      <div class="lens"><h3>Archives &amp; Case Map</h3><p>Every file explained, and an architecture map drawn from real imports and calls.</p></div>
+      <div class="lens"><h3>Repository assistant</h3><p>Ask how login works or what depends on a file; answers cite file and line.</p></div>
+      <div class="lens"><h3>Deployment readiness</h3><p>An estimated score you can trace to evidence, with a prioritised roadmap.</p></div>
+    </div>
+
+    {% if not llm_ok %}
+    <p class="notice warn" style="margin-top:26px; text-align:left">AI features are offline: {{ llm_note }}. Investigations still run
+      every scanner; AI triage and explanations switch on once a local model is available. See the <a href="{{ url_for('pages.toolkit') }}">Toolkit</a>.</p>
+    {% endif %}
+
+    {% if cases %}
+    <div class="recent">
+      <h2>Recent case files</h2>
+      <ul>{% for c in cases %}
+        <li><a href="{{ url_for('pages.case', pid=c.id) }}">{{ c.name }}</a>
+          <span class="muted">{{ c.n }} open findings · {{ c.status }}</span></li>{% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/landing.js') }}"></script>{% endblock %}

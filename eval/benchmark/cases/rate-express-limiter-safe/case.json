@@ -1,0 +1,7 @@
+{
+  "id": "rate-express-limiter-safe",
+  "kind": "safe",
+  "category": "rate_limiting",
+  "description": "express-rate-limit applied globally",
+  "expected": []
+}

@@ -1,0 +1,7 @@
+{
+  "id": "crypto-py-etag-safe",
+  "kind": "safe",
+  "category": "weak_crypto",
+  "description": "MD5 used as a cache fingerprint",
+  "expected": []
+}

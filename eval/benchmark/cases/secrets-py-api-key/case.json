@@ -1,0 +1,14 @@
+{
+  "id": "secrets-py-api-key",
+  "kind": "vulnerable",
+  "category": "secrets",
+  "description": "LLM API key hardcoded in Python settings",
+  "expected": [
+    {
+      "category": "secrets",
+      "file": "settings.py",
+      "line": 4,
+      "severity": "critical"
+    }
+  ]
+}

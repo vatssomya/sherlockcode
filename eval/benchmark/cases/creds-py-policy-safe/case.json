@@ -1,0 +1,7 @@
+{
+  "id": "creds-py-policy-safe",
+  "kind": "safe",
+  "category": "weak_credentials",
+  "description": "Password policy constants, no credentials",
+  "expected": []
+}

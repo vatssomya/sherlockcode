@@ -1,0 +1,14 @@
+{
+  "id": "secrets-js-jwt",
+  "kind": "vulnerable",
+  "category": "secrets",
+  "description": "JWT signing secret hardcoded in an Express server",
+  "expected": [
+    {
+      "category": "secrets",
+      "file": "server.js",
+      "line": 7,
+      "severity": "high"
+    }
+  ]
+}

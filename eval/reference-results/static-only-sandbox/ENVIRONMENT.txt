@@ -1,0 +1,74 @@
+python 3.13.16 on Linux-6.18.44-fc-v70-x86_64-with-glibc2.39
+LLM: {'available': False, 'note': 'Ollama is not reachable at http://127.0.0.1:11434', 'provider': 'ollama', 'model': 'qwen2.5-coder:7b'}
+scanners: [
+ {
+  "name": "sherlock-secrets",
+  "label": "Sherlock secrets & credentials scanner",
+  "external": false,
+  "available": true,
+  "note": "built-in"
+ },
+ {
+  "name": "sherlock-sqli",
+  "label": "Sherlock taint analysis (SQL injection)",
+  "external": false,
+  "available": true,
+  "note": "built-in"
+ },
+ {
+  "name": "sherlock-access",
+  "label": "Sherlock attack-surface checks (access control, rate limiting)",
+  "external": false,
+  "available": true,
+  "note": "built-in"
+ },
+ {
+  "name": "sherlock-exposure",
+  "label": "Sherlock information-exposure checks",
+  "external": false,
+  "available": true,
+  "note": "built-in"
+ },
+ {
+  "name": "sherlock-crypto",
+  "label": "Sherlock weak-cryptography checks",
+  "external": false,
+  "available": true,
+  "note": "built-in"
+ },
+ {
+  "name": "sherlock-config",
+  "label": "Sherlock configuration checks",
+  "external": false,
+  "available": true,
+  "note": "built-in"
+ },
+ {
+  "name": "sherlock-deps",
+  "label": "Dependency vulnerabilities",
+  "external": false,
+  "available": true,
+  "note": "built-in"
+ },
+ {
+  "name": "sherlock-prompt-injection",
+  "label": "Sherlock AI-manipulation text detector",
+  "external": false,
+  "available": true,
+  "note": "built-in"
+ },
+ {
+  "name": "semgrep",
+  "label": "Semgrep (bundled Sherlock rules)",
+  "external": true,
+  "available": false,
+  "note": "not installed (pip install semgrep)"
+ },
+ {
+  "name": "bandit",
+  "label": "Bandit (Python)",
+  "external": true,
+  "available": false,
+  "note": "not installed (pip install bandit)"
+ }
+]

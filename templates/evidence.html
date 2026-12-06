@@ -1,0 +1,61 @@
+{% extends "case_base.html" %}
+{% from "_macros.html" import sev %}
+{% set page_title = "Evidence" %}
+{% set suggestions = ['Which vulnerability should I fix first?', 'Find all security issues related to authentication', 'Is my code secure?'] %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Evidence</h1>
+    <p>Every security finding with its deterministic evidence. AI opinions are shown beside the evidence and never
+      remove it. Risk level: <strong>{{ level }}</strong>.</p></div>
+</div>
+<div class="sevbar" style="margin-bottom:18px">
+  {% for s in ['critical', 'high', 'medium', 'low'] %}<div class="sevcount {{ s }}"><b>{{ counts.severity[s] }}</b><span>{{ s|sevlabel }}</span></div>{% endfor %}
+  <div class="sevcount"><b>{{ counts.total - counts.unreviewed }}</b><span>AI-reviewed</span></div>
+  <div class="sevcount"><b>{{ counts.unreviewed }}</b><span>Awaiting AI review</span></div>
+</div>
+<div class="filters" data-filters>
+  <label class="sr-only" for="f-sev">Severity</label>
+  <select id="f-sev" data-filter="severity"><option value="">All severities</option>
+    {% for s in ['critical','high','medium','low','info'] %}<option value="{{ s }}">{{ s|sevlabel }}</option>{% endfor %}</select>
+  <label class="sr-only" for="f-cat">Category</label>
+  <select id="f-cat" data-filter="category"><option value="">All categories</option>
+    {% for k, m in categories.items() %}<option value="{{ k }}">{{ m.name }}{% if cats.get(k) %} ({{ cats[k] }}){% endif %}</option>{% endfor %}</select>
+  <label class="sr-only" for="f-status">Status</label>
+  <select id="f-status" data-filter="status"><option value="open">Open</option><option value="">Any status</option>
+    <option value="false_positive">False positive</option><option value="accepted_risk">Accepted risk</option><option value="resolved">Resolved</option></select>
+  <label class="sr-only" for="f-ai">AI verdict</label>
+  <select id="f-ai" data-filter="ai"><option value="">Any AI verdict</option><option value="likely_true">AI: likely real</option>
+    <option value="likely_false_positive">AI: likely false positive</option><option value="uncertain">AI: uncertain</option><option value="none">Not reviewed</option></select>
+  <input type="search" placeholder="Filter by file or title" data-filter="text" aria-label="Filter by file or title">
+  <span class="muted" data-filter-count></span>
+</div>
+{% if findings %}
+<div class="table-wrap panel" style="padding:6px 10px">
+<table class="data" data-findings>
+  <thead><tr><th>Severity</th><th>Evidence</th><th>Category</th><th>Location</th><th>Confidence</th><th>AI review</th><th>Fix</th></tr></thead>
+  <tbody>
+  {% for f in findings %}
+  <tr data-severity="{{ f.severity }}" data-category="{{ f.category }}" data-status="{{ f.status }}" data-ai="{{ f.ai_verdict or 'none' }}"
+      data-text="{{ (f.title ~ ' ' ~ (f.file or ''))|lower }}">
+    <td>{{ sev(f.severity) }}{% if f.severity != f.base_severity %}<div class="muted" style="font-size:.75rem">scanner: {{ f.base_severity }}</div>{% endif %}</td>
+    <td><a href="{{ url_for('pages.finding', fid=f.id) }}">{{ f.title }}</a>
+      <div class="muted" style="font-size:.78rem">{{ f.source_tools|join(', ') }}{% if f.is_candidate %} · heuristic candidate{% endif %}</div></td>
+    <td>{{ f.category|catshort }}<div class="muted" style="font-size:.78rem">{{ f.cwe }}</div></td>
+    <td class="loc">{{ f.file }}{% if f.line_start %}:{{ f.line_start }}{% endif %}</td>
+    <td>{{ f.confidence }}</td>
+    <td>{% if f.ai_verdict == 'likely_true' %}<span class="pill pill-ai">likely real</span>
+      {% elif f.ai_verdict == 'likely_false_positive' %}<span class="pill pill-warn">likely false positive</span>
+      {% elif f.ai_verdict == 'uncertain' %}<span class="pill">uncertain</span>
+      {% elif f.ai_status == 'failed' %}<span class="pill pill-bad">AI failed</span>
+      {% else %}<span class="muted" style="font-size:.82rem">not reviewed</span>{% endif %}</td>
+    <td>{% if f.fix_status %}<span class="pill {{ 'pill-ok' if f.fix_status.startswith('Fixed') else 'pill-warn' }}">{{ f.fix_status }}</span>{% endif %}
+      {% if f.status != 'open' %}<span class="pill">{{ f.status|replace('_',' ') }}</span>{% endif %}</td>
+  </tr>
+  {% endfor %}</tbody></table>
+</div>
+<p class="empty" data-filter-empty hidden>No evidence matches these filters.</p>
+{% else %}
+<p class="empty">No findings were reported. That means the scanners that ran found nothing — not that the project is proven secure.</p>
+{% endif %}
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/evidence.js') }}"></script>{% endblock %}

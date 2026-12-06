@@ -1,0 +1,7 @@
+{
+  "id": "exposure-express-generic-safe",
+  "kind": "safe",
+  "category": "info_exposure",
+  "description": "Express logs the error, returns a generic message",
+  "expected": []
+}

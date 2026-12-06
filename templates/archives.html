@@ -1,0 +1,64 @@
+{% extends "case_base.html" %}
+{% set page_title = "Archives" %}
+{% set page_context = {'file': selected} if selected else {} %}
+{% set context_label = selected if selected else 'the whole codebase' %}
+{% set chat_subject = 'code' %}
+{% set suggestions = ['Explain this file', 'Which files depend on this file?', 'Explain the entire project', 'How does the frontend communicate with the backend?'] %}
+{% block content %}
+<div class="page-head"><div><h1>Archives</h1>
+  <p>Browse every file. Structure (symbols, imports, callers, routes) comes from the index; explanations come from the local AI and are cached.</p></div>
+  <form class="btn-row" data-search-form style="min-width:280px">
+    <label class="sr-only" for="code-q">Search the code</label>
+    <input id="code-q" type="search" placeholder="Search code (e.g. password, execute, login)" style="width:280px">
+  </form>
+</div>
+<div class="archives" data-archives data-project="{{ project.id }}" data-selected="{{ selected or '' }}" data-line="{{ line or '' }}"
+     data-llm="{{ 1 if llm[0] else 0 }}">
+  <nav class="panel tree" aria-label="Project files" data-tree>
+    <ul class="search-results" data-search-results hidden></ul>
+    <ul style="list-style:none; padding:0; margin:0">
+    {% for node in tree recursive %}
+      <li>{% if node.children is not none %}
+        <details {{ 'open' if (selected or '').startswith(node.path ~ '/') or loop.depth == 1 and tree|length < 8 }}>
+          <summary>{{ node.name }}/</summary>
+          <ul style="list-style:none; padding:0; margin:0">{{ loop(node.children) }}</ul></details>
+      {% else %}{% set f = node.file %}
+        <a class="file {{ 'current' if f.path == selected }} {{ 'skipped' if not f.analyzed }}" href="?file={{ f.path|urlencode }}" data-file="{{ f.path }}"
+           title="{{ f.skipped_reason or (f.role ~ ', ' ~ f.loc ~ ' lines') }}"><span>{{ node.name }}</span>{% if f.n %}<span class="badge">{{ f.n }}</span>{% endif %}</a>
+      {% endif %}</li>
+    {% endfor %}
+    </ul>
+  </nav>
+
+  <section class="panel viewer" data-viewer>
+    {% if not selected %}
+      <h2>Project overview</h2>
+      {% if summary %}
+        {{ summary.overview|md(project.id) }}
+        {% if summary.architecture %}<h4>Architecture</h4>{{ summary.architecture|md(project.id) }}{% endif %}
+        {% if summary.data_flow %}<h4>Data flow</h4>{{ summary.data_flow|md(project.id) }}{% endif %}
+        {% if summary.authentication %}<h4>Authentication</h4>{{ summary.authentication|md(project.id) }}{% endif %}
+        <p class="muted" style="font-size:.82rem">AI summary · {{ summary._model }} · grounded on the inventory and module facts</p>
+      {% else %}
+        <p class="muted">No AI project summary yet.</p>
+      {% endif %}
+      <button class="btn btn-ai btn-sm" type="button" data-explain-project {% if not llm[0] %}disabled title="{{ llm[1] }}"{% endif %}>{{ 'Regenerate' if summary else 'Generate' }} project explanation</button>
+      <div data-project-explain-out></div>
+      <h4 style="margin-top:20px">Structure</h4>
+      <dl class="kv">
+        <dt>Top level</dt><dd>{% for d, n in ov.top_dirs %}<code>{{ d }}</code> {{ n }}{{ ', ' if not loop.last }}{% endfor %}</dd>
+        <dt>Roles</dt><dd>{% for r, n in ov.roles|dictsort %}{{ r }} {{ n }}{{ ', ' if not loop.last }}{% endfor %}</dd>
+        <dt>External packages</dt><dd>{{ ov.external_packages|join(', ') or 'none' }}</dd>
+      </dl>
+      <p class="muted" style="margin-top:14px">Choose a file on the left to read it with its facts and explanation.</p>
+    {% else %}
+      <div data-file-view><p class="muted">Loading {{ selected }}…</p></div>
+    {% endif %}
+  </section>
+
+  <aside class="facts-col stack" data-facts>
+    {% if not selected %}<div class="panel"><h3>File facts</h3><p class="muted">Select a file to see its symbols, dependencies, users and evidence.</p></div>{% endif %}
+  </aside>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/archives.js') }}"></script>{% endblock %}

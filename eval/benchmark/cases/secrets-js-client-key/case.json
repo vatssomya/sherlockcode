@@ -1,0 +1,14 @@
+{
+  "id": "secrets-js-client-key",
+  "kind": "vulnerable",
+  "category": "secrets",
+  "description": "Payment secret key shipped in browser JavaScript",
+  "expected": [
+    {
+      "category": "secrets",
+      "file": "public/js/checkout.js",
+      "line": 1,
+      "severity": "critical"
+    }
+  ]
+}

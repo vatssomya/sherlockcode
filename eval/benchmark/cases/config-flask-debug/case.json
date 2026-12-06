@@ -1,0 +1,14 @@
+{
+  "id": "config-flask-debug",
+  "kind": "vulnerable",
+  "category": "insecure_config",
+  "description": "app.run(debug=True)",
+  "expected": [
+    {
+      "category": "insecure_config",
+      "file": "app.py",
+      "line": 17,
+      "severity": "high"
+    }
+  ]
+}

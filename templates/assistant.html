@@ -1,0 +1,45 @@
+{% extends "case_base.html" %}
+{% set page_title = "Assistant" %}
+{% block body_class %}chat-page{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>What would you like to investigate?</h1>
+  <p>The assistant answers from this repository's index: dependency and findings questions come straight from the
+    analysis; explanations use the local AI with retrieved code, and every <code>file:line</code> reference is checked.</p></div>
+  {% if not llm[0] %}<p class="notice warn" style="max-width:420px">AI offline ({{ llm[1] }}). Dependency, findings, readiness and fix-status questions still work.</p>{% endif %}
+</div>
+<section class="panel" style="margin-bottom:16px" data-understanding data-project="{{ project.id }}">
+  <div class="btn-row">
+    <button class="btn btn-ai" type="button" data-generate-understanding
+      {% if not index_ready or not llm[0] %}disabled{% endif %}>Generate Repository Understanding</button>
+    <span class="muted" data-understanding-status role="status" aria-live="polite">
+      {% if not index_ready %}Available when repository indexing completes.
+      {% elif summary %}Project summary is available; generate again to fill missing cached summaries.
+      {% else %}Optional AI summaries are not generated automatically.{% endif %}
+    </span>
+  </div>
+  {% if summary %}<div style="margin-top:12px">{{ summary.overview|md(project.id) }}</div>{% endif %}
+</section>
+{% if not index_ready %}<p class="notice warn">Repository indexing is still running or unavailable. You can open the Assistant now, but repository questions will be enabled when indexing completes.</p>{% endif %}
+<div class="panel chat-page" style="padding:0" data-chat-standalone data-project="{{ project.id }}" data-session="{{ session_id }}">
+  <div class="chat-log" data-chat-log aria-live="polite">
+    {% for m in messages %}
+    <div class="msg {{ m.role }}"><div class="bubble">{% if m.role == 'assistant' %}{{ m.content|md(project.id) }}{% else %}{{ m.content }}{% endif %}</div>
+      {% if m.role == 'assistant' %}{% set meta = m.meta_json or {} %}<div class="meta"><span>{{ m.intent }}</span>
+        <span>{{ 'AI + index' if meta.ai_used else 'from the index' }}</span>
+        {% if meta.unverified %}<span class="pill pill-warn">{{ meta.unverified }} unverified reference(s)</span>{% endif %}</div>{% endif %}</div>
+    {% else %}
+    <p class="muted">Try one of the questions below, or ask your own.</p>
+    {% endfor %}
+  </div>
+  <div class="suggestions" data-suggestions>
+    {% for s in ['Explain this project', 'How does login work?', 'Which vulnerability should I fix first?', 'Which files depend on db.py?', 'Find all security issues related to authentication', 'Is this ready for deployment?'] %}
+    <button type="button" data-suggest>{{ s }}</button>{% endfor %}
+  </div>
+  <form class="chat-form" data-chat-form>
+    <label class="sr-only" for="chat-q-page">Question</label>
+    <textarea id="chat-q-page" placeholder="Ask about the code, a finding or a request flow…" required {% if not index_ready %}disabled{% endif %}></textarea>
+    <button class="btn btn-primary" type="submit" {% if not index_ready %}disabled{% endif %}>Ask</button>
+  </form>
+</div>
+{% endblock %}
+{% block scripts %}{{ super() }}<script src="{{ url_for('static', filename='js/understanding.js') }}"></script>{% endblock %}

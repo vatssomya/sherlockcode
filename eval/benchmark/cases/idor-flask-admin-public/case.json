@@ -1,0 +1,14 @@
+{
+  "id": "idor-flask-admin-public",
+  "kind": "vulnerable",
+  "category": "access_control",
+  "description": "Administrative endpoint without authentication",
+  "expected": [
+    {
+      "category": "access_control",
+      "file": "app.py",
+      "line": 11,
+      "severity": "high"
+    }
+  ]
+}

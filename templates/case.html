@@ -1,0 +1,149 @@
+{% extends "case_base.html" %}
+{% from "_macros.html" import sev, meter %}
+{% set page_title = "Case File" %}
+{% block content %}
+{% set inv = project.inventory_json or {} %}
+{% set prof = project.profile_json or {} %}
+<section class="case-header">
+  <div>
+    <div class="crumbs">Case file #{{ project.id }} opened {{ project.created_at }} UTC</div>
+    <h1>{{ project.name }}</h1>
+    <p class="stack-list">{{ (prof.app_kind or 'project')|capitalize }} ·
+      {% for l in (inv.languages or {}).get('value', [])[:4] %}{{ l.language }}{{ ', ' if not loop.last }}{% endfor %}
+      {% if (inv.frameworks or {}).get('value') %} · {{ inv.frameworks.value|join(', ') }}{% endif %}
+      {% if (inv.database_usage or {}).get('value') %} · {{ inv.database_usage.value|join(', ') }}{% endif %}</p>
+    <div class="sevbar">
+      {% for s in ['critical', 'high', 'medium', 'low'] %}
+      <a class="sevcount {{ s }}" href="{{ url_for('pages.evidence', pid=project.id) }}?severity={{ s }}"><b>{{ counts.severity[s] }}</b><span>{{ s|sevlabel }}</span></a>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="risk">
+    <div class="muted">Risk level</div>
+    <div class="level {{ level.split()[0] }}">{{ level }}</div>
+    <div class="muted" style="font-size:.84rem; max-width: 24ch; margin-left:auto">{{ level_note }}</div>
+  </div>
+</section>
+
+<div class="quick">
+  <a class="btn btn-primary" href="{{ url_for('pages.evidence', pid=project.id) }}">Investigate security</a>
+  <a class="btn" href="{{ url_for('pages.archives', pid=project.id) }}">Explore the codebase</a>
+  <a class="btn btn-ai" href="{{ url_for('pages.assistant', pid=project.id) }}">Ask the assistant</a>
+  <a class="btn" href="{{ url_for('pages.readiness', pid=project.id) }}">View readiness</a>
+  <a class="btn" href="{{ url_for('pages.reports', pid=project.id) }}">Generate case report</a>
+</div>
+
+{% if job and job.status == 'partial' %}
+<p class="notice warn">Part of this investigation did not complete — see Analysis coverage below for what was skipped or failed.</p>
+{% endif %}
+
+<div class="grid grid-main">
+  <div class="stack">
+    <section class="panel">
+      <div class="section-title"><h2>Most urgent evidence</h2><span class="tech">ordered by severity × confidence × exposure</span></div>
+      {% if top %}
+      <div class="table-wrap"><table class="data">
+        <tbody>{% for f in top %}
+          <tr><td>{{ sev(f.severity) }}</td>
+            <td><a href="{{ url_for('pages.finding', fid=f.id) }}">{{ f.title }}</a><br>
+              <span class="loc">{{ f.file }}:{{ f.line_start }}</span></td>
+            <td class="muted" style="white-space:nowrap">{{ f.cwe }}</td></tr>{% endfor %}
+        </tbody></table></div>
+      {% else %}<p class="empty">No open findings. The scanners that ran found nothing — that is not proof the code is secure.</p>{% endif %}
+    </section>
+
+    <section class="panel">
+      <div class="section-title"><h2>Codebase overview</h2><span class="tech">from static analysis</span></div>
+      {% if summary %}
+      <div style="margin-bottom:12px">{{ summary.overview|md(project.id) }}</div>
+      <p class="muted" style="font-size:.82rem">AI summary · {{ summary._model }}</p>
+      {% else %}
+      <p class="muted">No AI summary yet{% if not llm[0] %} — {{ llm[1] }}{% endif %}. The structural facts below are always available.</p>
+      {% endif %}
+      <dl class="kv">
+        <dt>Entry points</dt><dd>{% for e in (inv.entry_points or {}).get('value') or [] %}<code>{{ e }}</code> {% else %}<span class="muted">{{ (inv.entry_points or {}).get('status', 'unknown')|replace('_', ' ') }}</span>{% endfor %}</dd>
+        <dt>Structure</dt><dd>{% for d, n in ov.top_dirs[:8] %}<code>{{ d }}</code> {{ n }}{{ ', ' if not loop.last }}{% endfor %}</dd>
+        <dt>Key modules</dt><dd>{% for m in ov.key_modules[:6] %}<a href="{{ url_for('pages.archives', pid=project.id) }}?file={{ m.path|urlencode }}"><code>{{ m.path }}</code></a> {% endfor %}</dd>
+        <dt>External services</dt><dd>{{ ((inv.external_services or {}).get('value') or ['not detected'])|join(', ') }}</dd>
+        <dt>Authentication code</dt><dd>{{ (inv.authentication_code or {}).get('status', 'unknown')|replace('_', ' ') }}</dd>
+        <dt>Tests</dt><dd>{{ (inv.tests or {}).get('value') or 0 }} test files</dd>
+      </dl>
+    </section>
+
+    <section class="panel">
+      <h2>Inventory</h2>
+      <div class="table-wrap"><table class="data">
+        <thead><tr><th>Item</th><th>Status</th><th>What was found</th></tr></thead>
+        <tbody>
+        {% for key, item in inv.items() if key not in ('project_name',) %}
+          <tr><td>{{ key|replace('_', ' ')|capitalize }}</td>
+            <td><span class="pill {{ 'pill-ok' if item.status == 'detected' else '' }}">{{ item.status|replace('_', ' ') }}</span></td>
+            <td style="font-size:.86rem">
+              {% if item.value is mapping %}{% for k, v in item.value.items() %}{{ k|replace('_',' ') }}: {{ v if v is not iterable or v is string else v|length }}{{ '; ' if not loop.last }}{% endfor %}
+              {% elif item.value is iterable and item.value is not string %}
+                {% for v in item.value[:10] %}{{ v.language ~ ' (' ~ v.files ~ ' files)' if v is mapping else v }}{{ ', ' if not loop.last }}{% endfor %}{% if item.value|length > 10 %} … +{{ item.value|length - 10 }}{% endif %}
+              {% elif item.value is not none %}{{ item.value }}{% endif %}
+              {% if item.note %}<div class="muted">{{ item.note }}</div>{% endif %}
+            </td></tr>
+        {% endfor %}</tbody></table></div>
+    </section>
+  </div>
+
+  <div class="stack">
+    <section class="panel">
+      <h2>Deployment readiness</h2>
+      {% if readiness %}
+      <div style="display:flex; align-items:baseline; gap:12px"><span class="big-score">{{ readiness.overall|pct }}</span><span>{{ readiness.label }}</span></div>
+      {{ meter(readiness.overall) }}
+      <p class="muted" style="margin-top:8px; font-size:.86rem">Estimated from {{ readiness.categories|selectattr('applicability', 'equalto', 'applicable')|list|length }} applicable categories.
+        {% if readiness.cap_reason %}{{ readiness.cap_reason }}{% endif %}</p>
+      <a class="btn btn-sm" href="{{ url_for('pages.readiness', pid=project.id) }}">See how it was calculated</a>
+      {% else %}<p class="muted">Not assessed yet.</p>{% endif %}
+    </section>
+
+    <section class="panel">
+      <h2>Attack surface</h2>
+      <dl class="kv">
+        <dt>Endpoints</dt><dd>{{ surface.total }}</dd>
+        <dt>Public (no auth)</dt><dd>{{ surface.public }}</dd>
+        <dt>Missing ownership check</dt><dd>{{ surface.idor }}</dd>
+        <dt>No rate limit</dt><dd>{{ surface.no_limit }}</dd>
+      </dl>
+      <p style="margin-top:10px"><a href="{{ url_for('pages.attack_surface', pid=project.id) }}">Open the attack surface map</a></p>
+    </section>
+
+    <section class="panel">
+      <h2>Evidence by category</h2>
+      {% for key, meta in CATEGORIES.items() if cats.get(key) %}
+        <div style="display:flex; justify-content:space-between; padding:4px 0; border-bottom:1px solid var(--fog)">
+          <a href="{{ url_for('pages.evidence', pid=project.id) }}?category={{ key }}">{{ meta.name }}</a><span>{{ cats[key] }}</span></div>
+      {% else %}<p class="muted">No open findings.</p>{% endfor %}
+      <p class="muted" style="margin-top:10px; font-size:.86rem">AI-reviewed: {{ counts.total - counts.unreviewed }} of {{ counts.total }}
+        ({{ counts.ai_confirmed }} likely real, {{ counts.ai_fp }} likely false positives).</p>
+      {% if injection %}<p class="notice warn" style="margin-top:8px">{{ injection }} line(s) of text addressed to AI reviewers were found and ignored. <a href="{{ url_for('pages.evidence', pid=project.id) }}?category=prompt_injection">Review them</a>.</p>{% endif %}
+    </section>
+
+    <section class="panel">
+      <h2>Analysis coverage</h2>
+      {% set cov = job.coverage_json if job else {} %}
+      {% if cov %}
+      <dl class="kv"><dt>Files discovered</dt><dd>{{ cov.discovered }}</dd><dt>Files analysed</dt><dd>{{ cov.analyzed }}</dd><dt>Skipped</dt><dd>{{ cov.skipped }}</dd></dl>
+      {% if cov.reasons %}<ul class="coverage-list">{% for r, n in cov.reasons.items() %}<li>{{ r }}: {{ n }}</li>{% endfor %}</ul>{% endif %}
+      {% if cov.parse_errors %}<p class="muted" style="font-size:.85rem">Files with syntax errors (partly analysed): {{ cov.parse_errors|length }}</p>{% endif %}
+      {% endif %}
+      {% set tools = (job.tools_json or {}).get('scanners', {}) if job else {} %}
+      <h3 style="margin-top:14px">Scanners</h3>
+      {% for name, t in tools.items() %}
+      <div style="display:flex; justify-content:space-between; gap:8px; font-size:.86rem; padding:3px 0">
+        <span>{{ t.label }}</span>
+        <span class="pill {{ 'pill-ok' if t.status == 'ok' else 'pill-bad' if t.status == 'failed' else '' }}" title="{{ t.note }}">{{ t.status }}{% if t.status == 'ok' %} · {{ t.count }}{% endif %}</span></div>
+      {% endfor %}
+      <p class="muted" style="font-size:.82rem; margin-top:8px">Unavailable scanners can be installed later; see the Toolkit.</p>
+    </section>
+  </div>
+</div>
+<form method="post" action="{{ url_for('pages.delete_case', pid=project.id) }}" style="margin-top:28px" data-confirm="Delete this case and its workspace copy?">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <button class="btn btn-danger btn-sm" type="submit">Delete case file</button>
+</form>
+{% endblock %}

@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Toolkit — Sherlock Code{% endblock %}
+{% block content %}
+<div style="max-width:1000px; margin:30px auto; padding:0 20px" class="stack">
+  <div class="page-head"><div><h1>Toolkit</h1><p>What this installation can use. Everything runs locally; nothing is required except Python and Flask.</p></div></div>
+
+  <section class="panel">
+    <h2>Local AI</h2>
+    <p><span class="pill {{ 'pill-ok' if llm_ok else 'pill-bad' }}">{{ 'Available' if llm_ok else 'Unavailable' }}</span> {{ llm_note }}</p>
+    <dl class="kv">
+      <dt>Provider</dt><dd>{{ provider.name }}</dd>
+      <dt>Model</dt><dd><code>{{ provider.model }}</code> (set <code>SHERLOCK_LLM_MODEL</code>)</dd>
+      <dt>Endpoint</dt><dd><code>{{ settings.llm_base_url }}</code></dd>
+      <dt>Context window</dt><dd>{{ settings.llm_num_ctx }} tokens (<code>SHERLOCK_LLM_NUM_CTX</code>)</dd>
+      {% if models %}<dt>Pulled models</dt><dd>{{ models|join(', ') }}</dd>{% endif %}
+      <dt>AI calls so far</dt><dd>{{ calls.n or 0 }} ({{ calls.cached or 0 }} served from cache{% if calls.avg %}, average {{ (calls.avg / 1000)|round(1) }} s{% endif %})</dd>
+    </dl>
+    {% if not llm_ok %}
+    <h3 style="margin-top:16px">Set up Ollama (one time)</h3>
+    <ol>
+      <li>Install Ollama for Windows from ollama.com and start it (it listens on 127.0.0.1:11434).</li>
+      <li>Pull a coding model sized for 16 GB of RAM: <code>ollama pull qwen2.5-coder:7b</code></li>
+      <li>Optionally choose a different model in <code>.env</code>: <code>SHERLOCK_LLM_MODEL=qwen2.5-coder:7b</code></li>
+      <li>Reload this page. Existing cases can be triaged from each finding's page.</li>
+    </ol>
+    {% endif %}
+    <button class="btn btn-sm" type="button" data-recheck-llm>Check again</button> <span data-llm-result class="muted"></span>
+  </section>
+
+  <section class="panel">
+    <h2>Scanners</h2>
+    <table class="data"><thead><tr><th>Scanner</th><th>Status</th><th>Notes</th></tr></thead><tbody>
+    {% for s in scanners %}<tr><td>{{ s.label }}</td>
+      <td><span class="pill {{ 'pill-ok' if s.available else '' }}">{{ 'available' if s.available else 'not available' }}</span></td>
+      <td class="muted">{{ s.note }}</td></tr>{% endfor %}</tbody></table>
+    <p class="muted" style="margin-top:10px; font-size:.87rem">Built-in scanners always run. Install the optional ones with
+      <code>pip install semgrep bandit</code> and <a href="https://google.github.io/osv-scanner/" rel="noopener">osv-scanner</a>
+      for corroborating evidence and full dependency coverage. Set <code>SHERLOCK_OSV_ONLINE=1</code> to query OSV.dev
+      (package names and versions only).</p>
+  </section>
+
+  <section class="panel">
+    <h2>Safety limits</h2>
+    <dl class="kv">
+      <dt>Upload size</dt><dd>{{ settings.max_upload_mb }} MB</dd>
+      <dt>Expanded project size</dt><dd>{{ settings.max_total_mb }} MB, {{ settings.max_files }} files</dd>
+      <dt>Single file</dt><dd>{{ settings.max_file_kb }} KB (larger files are skipped and listed in coverage)</dd>
+      <dt>GitHub repository</dt><dd>{{ settings.max_repo_mb }} MB, clone timeout {{ settings.clone_timeout_s }} s</dd>
+      <dt>Scanner timeout</dt><dd>{{ settings.scanner_timeout_s }} s each</dd>
+      <dt>Workspace</dt><dd><code>{{ settings.workspace_dir }}</code></dd>
+    </dl>
+  </section>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/toolkit.js') }}"></script>{% endblock %}

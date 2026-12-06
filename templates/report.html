@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Case report — {{ project.name }} — Sherlock Code</title>
+<style>
+  :root { --ink:#1C2333; --muted:#5B6478; --rule:#D9D4C7; --paper:#FBF9F4; --brass:#8A6424;
+    --crit:#B3261E; --high:#B85A12; --med:#8A7410; --low:#2F649B; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--paper); color:var(--ink); font:15px/1.6 "Segoe UI", system-ui, sans-serif; }
+  main { max-width: 900px; margin: 0 auto; padding: 48px 40px 80px; }
+  h1, h2, h3 { font-family: "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif; font-weight:600; line-height:1.25; }
+  h1 { font-size: 2.2rem; margin:.1em 0 .2em; }
+  h2 { font-size: 1.45rem; margin: 2.2em 0 .6em; padding-bottom:.25em; border-bottom: 2px solid var(--ink); }
+  h3 { font-size: 1.1rem; margin: 1.4em 0 .3em; }
+  .meta { color: var(--muted); font-size:.9rem; }
+  .tagline { font-family: "Palatino Linotype", Palatino, Georgia, serif; font-style: italic; color: var(--brass); }
+  table { width:100%; border-collapse: collapse; font-size:.88rem; margin: .6em 0 1em; }
+  th, td { text-align:left; padding:6px 8px; border-bottom:1px solid var(--rule); vertical-align: top; }
+  th { color: var(--muted); font-weight:600; }
+  code, pre { font-family: Consolas, "Cascadia Mono", Menlo, monospace; font-size:.84em; }
+  pre { background:#F1EDE2; padding:10px 12px; border-radius:4px; overflow-x:auto; white-space: pre-wrap; }
+  .sev { font-weight:700; font-size:.78rem; }
+  .sev-critical { color: var(--crit); } .sev-high { color: var(--high); } .sev-medium { color: var(--med); } .sev-low { color: var(--low); } .sev-info { color: var(--muted); }
+  .finding { border-left: 3px solid var(--rule); padding: 2px 0 2px 14px; margin: 1.2em 0; page-break-inside: avoid; }
+  .finding.critical { border-color: var(--crit); } .finding.high { border-color: var(--high); } .finding.medium { border-color: var(--med); }
+  .summary p { font-size: 1.02rem; }
+  .score { font-family: "Palatino Linotype", Palatino, Georgia, serif; font-size: 2.6rem; }
+  .bar { height:8px; background:#E7E2D6; border-radius:4px; overflow:hidden; width: 160px; display:inline-block; vertical-align: middle; }
+  .bar span { display:block; height:100%; background: var(--ink); }
+  .note { font-size:.85rem; color: var(--muted); }
+  @media print { body { background: white; } main { padding: 0; } h2 { page-break-after: avoid; } a { color: inherit; } }
+</style>
+</head>
+<body><main>
+<p class="tagline">Sherlock Code case report</p>
+<h1>{{ project.name }}</h1>
+<p class="meta">Generated {{ generated }} by Sherlock Code {{ version }}. Source: {{ project.source_type }}{% if project.source_ref %} ({{ project.source_ref }}){% endif %}{% if project.commit_sha %}, commit {{ project.commit_sha[:10] }}{% endif %}{% if project.license %}, licence {{ project.license }}{% endif %}.</p>
+
+<h2>Executive summary</h2>
+<div class="summary">{% for p in exec_summary %}<p>{{ p }}</p>{% endfor %}</div>
+<p class="note">Sherlock Code reports evidence of problems. It cannot prove that software is free of vulnerabilities, and its readiness score is an estimate.</p>
+
+<h2>Security findings</h2>
+<table><thead><tr><th>Severity</th><th>Open findings</th></tr></thead><tbody>
+{% for s in SEVERITIES %}<tr><td class="sev sev-{{ s }}">{{ SEVERITY_LABEL[s] }}</td><td>{{ severity.get(s, 0) }}</td></tr>{% endfor %}
+</tbody></table>
+<h3>By category</h3>
+<table><tbody>{% for key, meta in CATEGORIES.items() if categories.get(key) %}<tr><td>{{ meta.name }} ({{ meta.cwe }})</td><td>{{ categories[key] }}</td></tr>{% endfor %}</tbody></table>
+<h3>Affected files</h3>
+<p>{% for f in files_affected %}<code>{{ f }}</code>{{ ', ' if not loop.last }}{% else %}None.{% endfor %}</p>
+
+<h3>Detailed findings</h3>
+{% for f in findings %}{% set ai = f.ai_json or {} %}
+<div class="finding {{ f.severity }}">
+  <div><span class="sev sev-{{ f.severity }}">{{ SEVERITY_LABEL[f.severity] }}</span> · {{ CATEGORIES.get(f.category, {}).get('name', f.category) }} · {{ f.cwe }} · confidence {{ f.confidence }}{% if f.status != 'open' %} · status: {{ f.status|replace('_', ' ') }}{% endif %}</div>
+  <h3 style="margin-top:.2em">#{{ f.id }} {{ f.title }}</h3>
+  <p class="meta"><code>{{ f.file }}{% if f.line_start %}:{{ f.line_start }}{% endif %}</code> · found by {{ f.source_tools|join(', ') }}</p>
+  <p><strong>Evidence:</strong> {{ f.message }}</p>
+  {% if f.snippet %}<pre>{{ f.snippet }}</pre>{% endif %}
+  {% if f.trail_json %}<p><strong>Data flow:</strong></p><ol>{% for t in f.trail_json %}<li>{{ t.label }} — <code>{{ t.file }}:{{ t.line }}</code></li>{% endfor %}</ol>{% endif %}
+  {% if f.ai_status == 'done' %}
+    <p><strong>AI triage ({{ ai.get('model') }}):</strong> {{ {'likely_true': 'likely a real issue', 'likely_false_positive': 'likely a false positive', 'uncertain': 'uncertain'}.get(f.ai_verdict, f.ai_verdict) }}. {{ ai.get('reason') }}</p>
+    {% if ai.get('impact') %}<p><strong>Impact:</strong> {{ ai.impact }}</p>{% endif %}
+    <p><strong>Remediation:</strong> {{ ai.get('remediation') or CATEGORIES.get(f.category, {}).get('hint') }}</p>
+  {% else %}
+    <p><strong>Remediation:</strong> {{ CATEGORIES.get(f.category, {}).get('hint') }}</p>
+  {% endif %}
+  {% if f.validation %}<p><strong>Generated fix ({{ f.validation.origin }}):</strong> {{ f.validation.status }}</p>{% endif %}
+</div>
+{% else %}<p>No findings.</p>{% endfor %}
+
+<h2>Attack surface</h2>
+{% if routes %}<table><thead><tr><th>Endpoint</th><th>Authentication</th><th>Authorization</th><th>Rate limit</th></tr></thead><tbody>
+{% for r in routes %}<tr><td><code>{{ r.method }} {{ r.path }}</code></td><td>{{ r.auth }}</td><td>{{ r.authz|replace('_', ' ') }}</td><td>{{ r.rate_limit }}</td></tr>{% endfor %}
+</tbody></table>{% else %}<p>No HTTP routes detected.</p>{% endif %}
+
+{% if fixes %}<h2>Generated fixes and validation</h2>
+<table><thead><tr><th>Finding</th><th>Patch</th><th>Validation</th></tr></thead><tbody>
+{% for f in fixes %}<tr><td>#{{ f.id }} {{ f.title }}</td><td>{{ f.validation.origin }}</td><td>{{ f.validation.status }}</td></tr>{% endfor %}
+</tbody></table>
+<p class="note">Patches were applied to disposable copies, syntax-checked, re-scanned and checked for regressions. The original code was not modified.</p>{% endif %}
+
+<h2>Codebase</h2>
+{% set inv = inventory %}
+<table><tbody>
+<tr><td>Application type</td><td>{{ (project.profile_json or {}).get('app_kind', 'unknown') }}</td></tr>
+<tr><td>Languages</td><td>{% for l in (inv.languages or {}).get('value', []) %}{{ l.language }} ({{ l.files }} files){{ ', ' if not loop.last }}{% endfor %}</td></tr>
+<tr><td>Frameworks</td><td>{{ ((inv.frameworks or {}).get('value') or ['not detected'])|join(', ') }}</td></tr>
+<tr><td>Database</td><td>{{ ((inv.database_usage or {}).get('value') or ['not detected'])|join(', ') }}</td></tr>
+<tr><td>Entry points</td><td>{{ ((inv.entry_points or {}).get('value') or ['not detected'])|join(', ') }}</td></tr>
+<tr><td>Dependencies</td><td>{% set dv = (inv.dependencies or {}).get('value') %}{% if dv is mapping %}{{ dv.total }} ({{ dv.pinned }} pinned){% else %}not detected{% endif %}</td></tr>
+<tr><td>Tests</td><td>{{ (inv.tests or {}).get('value') or 0 }} test files</td></tr>
+<tr><td>Coverage</td><td>{{ coverage.get('analyzed') }} of {{ coverage.get('discovered') }} files analysed</td></tr>
+</tbody></table>
+{% if summary %}<h3>Architecture summary (AI, grounded on extracted facts)</h3><p>{{ summary.overview }}</p>{% if summary.architecture %}<p>{{ summary.architecture }}</p>{% endif %}{% if summary.data_flow %}<p>{{ summary.data_flow }}</p>{% endif %}{% endif %}
+<h3>Most-referenced modules</h3>
+<p>{% for m in overview.key_modules[:8] %}<code>{{ m.path }}</code> ({{ m.role }}){{ ', ' if not loop.last }}{% endfor %}</p>
+
+{% if readiness %}{% set r = readiness %}
+<h2>Deployment readiness</h2>
+<p><span class="score">{{ '%.0f'|format(r.overall) }}%</span> estimated — {{ r.label }}{% if r.cap_reason %}. {{ r.cap_reason }}{% endif %}</p>
+<table><thead><tr><th>Category</th><th>Applicability</th><th>Score</th><th>Weight</th></tr></thead><tbody>
+{% for c in r.categories %}<tr><td>{{ c.name }}</td><td>{{ c.applicability|replace('_', ' ') }}</td>
+  <td>{% if c.score is not none and c.applicability == 'applicable' %}<span class="bar"><span style="width:{{ c.score }}%"></span></span> {{ '%.0f'|format(c.score) }}%{% else %}—{% endif %}</td><td>{{ c.weight }}</td></tr>{% endfor %}
+</tbody></table>
+<h3>Top blockers</h3><ol>{% for b in r.blockers_json %}<li>{{ b.title }} ({{ b.location }})</li>{% else %}<li>None</li>{% endfor %}</ol>
+<h3>Recommended improvements</h3>
+{% set rm = r.roadmap_json or {} %}
+<p><strong>High priority</strong></p><ul>{% for i in rm.get('high', []) %}<li>{{ i.text }}</li>{% else %}<li>None</li>{% endfor %}</ul>
+<p><strong>Medium priority</strong></p><ul>{% for i in rm.get('medium', []) %}<li>{{ i.text }} ({{ i.detail }})</li>{% else %}<li>None</li>{% endfor %}</ul>
+{% if rm.get('ux') %}<p><strong>Product and UX</strong></p><ul>{% for i in rm.ux %}<li>{{ i.text }}</li>{% endfor %}</ul>{% endif %}
+<h3>Features</h3><table><tbody>{% for x in r.features_json or [] %}<tr><td>{{ x.feature }}</td><td>{{ x.status }}</td><td>{{ x.reason }}</td></tr>{% endfor %}</tbody></table>
+<h3>Assessment limitations</h3><ul>{% for l in r.limitations_json or [] %}<li>{{ l }}</li>{% endfor %}</ul>
+{% endif %}
+
+<h2>Method</h2>
+<p>Scanners: {% for name, t in (tools.get('scanners') or {}).items() %}{{ t.label }} ({{ t.status }}){{ ', ' if not loop.last }}{% endfor %}.
+  AI: {% if (tools.get('llm') or {}).get('available') %}{{ tools.llm.model }} via {{ tools.llm.provider }}{% else %}not available during the investigation{% endif %}.</p>
+<p class="note">Deterministic evidence (scanner results, data-flow trails, route analysis) and AI opinions are reported separately. AI output never removed or hid a finding.
+  Secret values are masked throughout this report.</p>
+</main></body></html>

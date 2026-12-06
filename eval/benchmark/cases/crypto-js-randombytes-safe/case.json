@@ -1,0 +1,7 @@
+{
+  "id": "crypto-js-randombytes-safe",
+  "kind": "safe",
+  "category": "weak_crypto",
+  "description": "Node uses crypto.randomBytes for tokens",
+  "expected": []
+}
